@@ -218,6 +218,38 @@ dialog p + p {margin-top:12px}
   .shortcuts {max-height:none; overflow:visible}
   .window-tasks {flex-basis:100%; order:2}
 }
+html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-behavior:none}
+.desktop-mode .workspace {position:fixed; inset:0 0 var(--taskbar-height,60px); width:auto; margin:0; padding:0; display:block}
+.desktop-mode .desktop {position:absolute; inset:0; display:block; pointer-events:none; isolation:isolate}
+.desktop-mode .shortcuts {
+  position:absolute; inset:10px auto 10px 10px; max-width:calc(100% - 20px);
+  display:flex; flex-flow:column wrap; align-content:flex-start; justify-content:flex-start;
+  gap:4px; max-height:none; overflow:visible
+}
+.desktop-mode .shortcut {flex:0 0 64px; width:80px; min-height:0; font-size:.86rem}
+.desktop-mode .window {
+  position:absolute; inset:var(--top,6%) auto auto var(--left,18%); margin:0;
+  width:var(--window-width,min(650px,77%)); max-width:100%;
+  max-height:calc(100% - 4px); min-width:min(275px,100%); min-height:110px;
+  pointer-events:auto; display:flex; flex-direction:column; resize:both; overflow:hidden;
+}
+.desktop-mode .window > .titlebar {flex:none; cursor:grab; touch-action:none}
+.desktop-mode .window > .titlebar:active {cursor:grabbing}
+.desktop-mode .window > .titlebar + div {min-height:0; overflow:auto; overscroll-behavior:contain}
+.desktop-mode .window > .sticker {display:none}
+.desktop-mode .window.maximized {
+  inset:1px 5px 5px 1px; width:auto!important; height:auto!important; max-height:none;
+  transform:none; resize:none; box-shadow:none
+}
+.desktop-mode .window.maximized > .titlebar {cursor:default}
+.desktop-mode .window.maximized > .titlebar + div {flex:1}
+.desktop-mode .taskbar-inner {flex-wrap:nowrap}
+.desktop-mode .window-tasks {flex:1 1 0; order:0}
+@media(max-width:540px) {
+  .desktop-mode .shortcut {width:66px; flex-basis:54px}
+  .desktop-mode .window {width:calc(100% - 12px); left:5px}
+  .desktop-mode .taskbar .tray > span:first-child {display:none}
+}
 </style>
 </head>
 <body>
@@ -429,7 +461,6 @@ dialog p + p {margin-top:12px}
 </dialog>
 <script>
   const desktop = document.querySelector('.desktop');
-  const fine = matchMedia('(min-width:1051px) and (pointer:fine)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const windows = Array.from(desktop.querySelectorAll('.window'));
   let stack = 9;
@@ -438,23 +469,24 @@ dialog p + p {margin-top:12px}
   const positions = new WeakMap();
   const taskbar = document.querySelector('.window-tasks');
   const sessions = new Map();
-  let activeWindow = document.querySelector('.window.active');
+  let activeWindow = null;
   function activate(win, raise = true) {
     activeWindow = win;
     windows.forEach(item => {
       item.classList.toggle('active', item === win);
       sessions.get(item)?.task.setAttribute('aria-pressed',String(item === win));
     });
-    if (win && raise && fine.matches) win.style.setProperty('--stack', String(++stack));
+    if (win && raise) win.style.setProperty('--stack', String(++stack));
   }
   function showWindow(win, focus = false) {
     const session = sessions.get(win);
     session.task.hidden = false;
     session.task.classList.remove('minimized');
     win.hidden = false;
+    const point = positions.get(win) ?? {x:0,y:0};
+    move(win,point.x,point.y);
     activate(win);
     if (focus) {
-      win.scrollIntoView({block:'nearest'});
       session.minimize.focus({preventScroll:true});
     }
   }
@@ -474,25 +506,33 @@ dialog p + p {margin-top:12px}
     const win = document.getElementById(link.hash.slice(1));
     if (sessions.has(win)) showWindow(win);
   }
-  function move(item, x, y, sticker = item.classList.contains('sticker')) {
-    const previous = positions.get(item) || {x:0,y:0};
+  function move(item, x, y) {
+    if (item.hidden || item.classList.contains('maximized')) return;
+    const prev = positions.get(item) ?? {x:0,y:0};
     const box = item.getBoundingClientRect();
     const area = desktop.getBoundingClientRect();
-    const clamp = (n, low, high) => Math.min(high, Math.max(low,n));
-    const span = sticker ? 36 : 20;
-    const left = Math.max(12, area.left - span);
-    const right = Math.min(innerWidth - 16, area.right + span);
-    const minX = left - box.left + previous.x;
-    const maxX = right - box.right + previous.x;
-    const maxY = area.bottom - box.bottom + previous.y + 32;
-    const minY = area.top - box.top + previous.y - 20;
-    const next = {x:clamp(x,Math.min(minX,maxX),Math.max(minX,maxX)),y:clamp(y,Math.min(minY,maxY),Math.max(minY,maxY))};
+    const left = box.left - area.left - prev.x;
+    const top = box.top - area.top - prev.y;
+    const clamp = (value, min, max) => Math.min(Math.max(min,max),Math.max(min,value));
+    const next = {
+      x:clamp(x,-left,area.width - left - box.width - 4),
+      y:clamp(y,-top,area.height - top - box.height - 4)
+    };
     positions.set(item,next);
-    item.style.setProperty(sticker ? '--sx' : '--x', next.x + 'px');
-    item.style.setProperty(sticker ? '--sy' : '--y', next.y + 'px');
+    item.style.setProperty('--x',next.x + 'px');
+    item.style.setProperty('--y',next.y + 'px');
+  }
+  function toggleMaximize(win) {
+    win.classList.toggle('maximized');
+    const bar = win.querySelector('.titlebar');
+    bar.setAttribute('aria-keyshortcuts','Enter');
+    bar.title = win.classList.contains('maximized') ? 'Двойной клик или Enter: восстановить размер' : 'Двойной клик или Enter: развернуть';
+    activate(win);
+    const point = positions.get(win) ?? {x:0,y:0};
+    move(win,point.x,point.y);
   }
   function startDrag(event, item, handle, win) {
-    if (!fine.matches || event.button !== 0 || event.target.closest('button')) return;
+    if (win.classList.contains('maximized') || event.button !== 0 || event.target.closest('button')) return;
     const origin = positions.get(item) || {x:0,y:0};
     dragging = {id:event.pointerId,item,handle,x:event.clientX,y:event.clientY,origin,pending:null};
     activate(win);
@@ -545,35 +585,58 @@ dialog p + p {margin-top:12px}
     taskbar.append(task);
     sessions.set(win,{task,shortcut,minimize:toggle});
     win.addEventListener('pointerdown',() => activate(win));
-    for (const handle of [bar,...win.querySelectorAll('.sticker')]) {
-      const item = handle === bar ? win : handle;
-      handle.addEventListener('pointerdown',event => startDrag(event,item,handle,win));
-      handle.addEventListener('pointermove',movePointer);
-      for (const name of ['pointerup','pointercancel','lostpointercapture']) handle.addEventListener(name,stopDrag);
-    }
-    const arrows = {ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,-8],ArrowDown:[0,8]};
+    win.hidden = true;
+    task.hidden = true;
+    const order = windows.indexOf(win);
+    win.style.setProperty('--left',Math.min(33,18 + order * 1.65) + '%');
+    win.style.setProperty('--top',Math.min(25,6 + order * 2.1) + '%');
+    bar.tabIndex = 0;
+    bar.title = 'Двойной клик или Enter: развернуть';
+    bar.setAttribute('aria-keyshortcuts','Enter');
+    bar.addEventListener('pointerdown',event => startDrag(event,win,bar,win));
+    bar.addEventListener('pointermove',movePointer);
+    for (const name of ['pointerup','pointercancel','lostpointercapture']) bar.addEventListener(name,stopDrag);
+    bar.addEventListener('dblclick',event => {
+      if (!event.target.closest('button')) toggleMaximize(win);
+    });
+    const arrows = {ArrowLeft:[-16,0],ArrowRight:[16,0],ArrowUp:[0,-16],ArrowDown:[0,16]};
     bar.addEventListener('keydown',event => {
-      if (!fine.matches || event.target !== bar || !arrows[event.key]) return;
+      if (event.target !== bar) return;
+      if (event.key === 'Enter') {event.preventDefault(); toggleMaximize(win); return;}
+      if (!arrows[event.key]) return;
       event.preventDefault();
-      const p = positions.get(win) || {x:0,y:0};
+      const p = positions.get(win) ?? {x:0,y:0};
       activate(win);
       move(win,p.x + arrows[event.key][0],p.y + arrows[event.key][1]);
     });
   }
-  function configureHandles() {
+  const taskbarFrame = document.querySelector('.taskbar');
+  document.documentElement.classList.add('desktop-mode');
+  function fitDesktop() {
+    document.documentElement.style.setProperty('--taskbar-height',taskbarFrame.offsetHeight + 'px');
     for (const win of windows) {
-      const bar = win.querySelector('.titlebar');
-      bar.classList.toggle('handle',fine.matches);
-      if (fine.matches) {bar.tabIndex = 0; bar.title = 'Переместить окно: стрелки';}
-      else {bar.removeAttribute('tabindex'); bar.removeAttribute('title');}
-      win.querySelectorAll('.sticker').forEach(item => item.classList.toggle('drag-sticker',fine.matches));
+      const point = positions.get(win) ?? {x:0,y:0};
+      move(win,point.x,point.y);
     }
   }
-  configureHandles();
-  fine.addEventListener('change',configureHandles);
-  document.querySelectorAll('a[href^="#"]').forEach(link => link.addEventListener('click',() => followHash(link)));
+  fitDesktop();
+  new ResizeObserver(fitDesktop).observe(taskbarFrame);
+  window.addEventListener('resize',fitDesktop);
+  document.querySelectorAll('a[href^="#"]').forEach(link => link.addEventListener('click',event => {
+    const target = document.getElementById(link.hash.slice(1));
+    if (sessions.has(target)) {
+      event.preventDefault();
+      history.replaceState(null,'',link.hash);
+      showWindow(target,true);
+    }
+    else if (link.classList.contains('start')) {
+      event.preventDefault();
+      showWindow(document.getElementById('welcome'),true);
+    }
+  }));
   window.addEventListener('hashchange',() => followHash(location));
-  followHash(location);
+  if (sessions.has(document.getElementById(location.hash.slice(1)))) followHash(location);
+  else showWindow(document.getElementById('welcome'));
   const notes = document.querySelector('#eval-notes');
   const help = document.querySelector('#show-notes');
   if (typeof notes.showModal === 'function') {help.hidden = false; help.onclick = () => notes.showModal();}
