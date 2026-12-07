@@ -226,7 +226,7 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
   display:flex; flex-flow:column wrap; align-content:flex-start; justify-content:flex-start;
   gap:4px; max-height:none; overflow:visible
 }
-.desktop-mode .shortcut {flex:0 0 64px; width:80px; min-height:0; font-size:.86rem}
+.desktop-mode .shortcut {flex:0 0 82px; width:80px; min-height:0; font-size:.86rem}
 .desktop-mode .window {
   position:absolute; inset:var(--top,6%) auto auto var(--left,18%); margin:0;
   width:var(--window-width,min(650px,77%)); max-width:100%;
@@ -620,7 +620,9 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
     }
   }
   fitDesktop();
-  new ResizeObserver(fitDesktop).observe(taskbarFrame);
+  const layoutObserver = new ResizeObserver(fitDesktop);
+  layoutObserver.observe(taskbarFrame);
+  for (const win of windows) layoutObserver.observe(win);
   window.addEventListener('resize',fitDesktop);
   document.querySelectorAll('a[href^="#"]').forEach(link => link.addEventListener('click',event => {
     const target = document.getElementById(link.hash.slice(1));
