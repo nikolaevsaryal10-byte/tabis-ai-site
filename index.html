@@ -222,7 +222,7 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
 .desktop-mode .workspace {position:fixed; inset:0 0 var(--taskbar-height,60px); width:auto; margin:0; padding:0; display:block}
 .desktop-mode .desktop {position:absolute; inset:0; display:block; pointer-events:none; isolation:isolate}
 .desktop-mode .shortcuts {
-  position:absolute; inset:10px auto 10px 10px; max-width:calc(100% - 20px);
+  position:absolute; inset:10px auto auto 10px; height:calc(100% - 20px); width:max-content; align-self:auto; max-width:calc(100% - 20px);
   display:flex; flex-flow:column wrap; align-content:flex-start; justify-content:flex-start;
   gap:4px; max-height:none; overflow:visible
 }
