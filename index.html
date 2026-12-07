@@ -199,6 +199,13 @@ dialog p + p {margin-top:12px}
 @media(min-width:1051px) {
   .extra-window {grid-row:4}
 }
+.training-window {grid-column:1/-1}
+.training-grid {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin-top:16px}
+.training-grid article {border:2px solid var(--mid); padding:14px; min-width:0}
+.training-grid h3 {margin-top:0; margin-bottom:8px}
+.training-window .method p {margin-bottom:10px}
+@media(min-width:1051px) {.training-window.extra-window {grid-row:5}}
+@media(max-width:680px) {.training-grid {grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -232,8 +239,8 @@ dialog p + p {margin-top:12px}
         <p class="kicker">TABIS AI RESEARCH LAB</p>
         <h1 id="welcome-heading">Tabis AI</h1>
         <p class="hero-note">Языковые модели для саха тыла</p>
-        <p class="intro">Публикуем веса для локального запуска, обучающие данные и результаты оценки.</p>
-        <div class="actions"><a href="#models" class="command primary">Открыть модели</a><a href="#data" class="command">Посмотреть данные</a></div>
+        <p class="intro">Адаптируем компактные модели к якутскому языку и публикуем GGUF для локального запуска, наборы данных и результаты экспериментов.</p>
+        <div class="actions"><a href="#models" class="command primary">Открыть модели</a><a href="#data" class="command">Посмотреть данные</a><a href="#training" class="command">Как обучали</a></div>
       </div>
       <div class="ornament" aria-hidden="true"></div>
       <div class="status"><span>Языки: саха / русский</span><span>Статус: эксперимент</span></div>
@@ -310,6 +317,10 @@ dialog p + p {margin-top:12px}
         <div class="histogram" aria-hidden="true"><span style="--value:.1633"></span><span style="--value:.4367"></span></div>
         <table aria-label="Публичные результаты Tabis в YakutEval"><thead><tr><th scope="col">Запись</th><th scope="col">Overall</th></tr></thead><tbody><tr><td>Tabis 1.1 0.8B</td><td>0,1633</td></tr><tr><td>Tabis 1.1 4B Human Sensitivity</td><td>0,4367</td></tr></tbody></table>
         <p class="dialog-note">Overall — среднее семи показателей. Это результаты отдельных прогонов. Автоматическая оценка не заменяет проверку ответов носителями саха.</p>
+        <details class="method">
+          <summary>Что проверять в ответах</summary>
+          <p>Попросите модель продолжить диалог на саха, перевести короткую фразу в обе стороны или объяснить знакомый культурный термин. Оценивайте отдельно грамматику, сохранение смысла и точность фактов. Сохраните исходный запрос и полный ответ, чтобы сравнить версии на одном примере.</p>
+        </details>
         <div class="dialog-actions"><button type="button" class="command" id="show-notes" hidden>Как читать</button><a class="command primary" href="https://huggingface.co/datasets/lab-ii/yakuteval-results/tree/main">Исходные файлы</a></div>
       </div>
     </div>
@@ -349,6 +360,39 @@ dialog p + p {margin-top:12px}
         <a class="command" href="https://цифровойалмаз.рф/news/shkolnik-iz-yakutii-obuchil-kompaktnuyu-yazykovuyu-model-dlya-yakutskogo-yazyka">Новость форума</a>
         <a class="command" href="mailto:tabis.support@gmail.com">Связаться</a>
       </div>
+    </div>
+  </section>
+
+  <section id="training" class="window extra-window training-window" aria-labelledby="training-heading">
+    <div class="titlebar live"><span class="window-name"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>training.log</span><button hidden class="control" type="button" data-window-toggle aria-expanded="true" aria-controls="training-content" aria-label="Свернуть окно обучения">−</button></div>
+    <div id="training-content" class="window-body">
+      <h2 id="training-heading">Открытый журнал обучения</h2>
+      <p>Tabis 1.1 получилась в два этапа. Сначала модели продолжили обучение на текстах саха, затем их настроили на формат диалога. Ниже — данные технического паспорта версии 4B.</p>
+      <div class="training-grid">
+        <article>
+          <h3>CPT · Тексты саха</h3>
+          <p>Очищенное обучающее разбиение <a href="https://huggingface.co/datasets/ailabykt/sakha-corpus-mono">sakha-corpus-mono</a> содержало <strong>216 022 документа</strong> и около <strong>355 млн токенов</strong>. Модель прошла корпус один раз за 57 446 шагов.</p>
+        </article>
+        <article>
+          <h3>SFT · Диалоги</h3>
+          <p>Смесь включала <strong>9 678 обучающих</strong> и <strong>503 проверочных диалога</strong>. Для варианта Human Sensitivity вручную исправили семь обучающих и два проверочных примера. Остальной корпус не проходил сплошную ручную проверку.</p>
+        </article>
+      </div>
+      <details class="method">
+        <summary>Оборудование и метрики обучения</summary>
+        <p>0.8B обучалась на RTX 5060 с 8 ГБ видеопамяти. Для 4B использовали облачную машину с модифицированной RTX 4090 на 48 ГБ, 128 ГБ DDR5 и 12 ядрами CPU.</p>
+        <table aria-label="Validation loss по этапам обучения"><thead><tr><th scope="col">Модель</th><th scope="col">CPT</th><th scope="col">SFT</th></tr></thead><tbody><tr><th scope="row">0.8B</th><td>4,1013 → 1,6447</td><td>1,9337 → 1,5661</td></tr><tr><th scope="row">4B</th><td>3,2939 → 1,3484</td><td>1,5703 → 1,1401</td></tr></tbody></table>
+        <p class="dialog-note">Таблица показывает изменение ошибки на проверочных данных внутри каждого этапа. Достоверность ответов проверяется отдельно.</p>
+      </details>
+      <details class="method">
+        <summary>Форматы и материалы для воспроизведения</summary>
+        <p>Q4_K_M подходит для первого локального запуска с меньшим файлом весов. В репозиториях также есть GGUF F16 и BF16, объединённые веса, адаптеры и контрольные суммы SHA-256. Для 4B опубликованы скрипты и отдельные результаты проверок.</p>
+        <div class="actions">
+          <a class="command" href="https://huggingface.co/tabisai/tabis1.1-4b-experimental/tree/main/scripts">Скрипты 4B</a>
+          <a class="command" href="https://huggingface.co/tabisai/tabis1.1-4b-experimental/tree/main/evaluation">Метрики 4B</a>
+          <a class="command" href="https://docs.google.com/document/d/1FyvhH3F3qph1dqN79FWaZFFVNHGndrw8TRA5GoawKgY/edit">Технический паспорт</a>
+        </div>
+      </details>
     </div>
   </section>
 </main>
