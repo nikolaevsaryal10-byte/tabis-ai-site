@@ -7,11 +7,11 @@
   const folder = document.querySelector('#games-shortcut');
   const gameGrid = document.querySelector('#game-grid');
   const games = [
-    ['Prince of Persia','1989','https://princejs.com/'],
+    ['Prince of Persia','1989','https://princejs.com/','Prince of Persia Logo.png'],
     ['Dune II','1992','https://dune2js.com/'],
     ['DOOM','1993','https://silentspacemarine.com/','Doom logo.png'],
     ['Quake','1996','https://www.netquake.io/','Quake Q logo.png'],
-    ['Diablo','1997','https://d07riv.github.io/diabloweb/','','Демо без файлов оригинала'],
+    ['Diablo','1997','https://d07riv.github.io/diabloweb/','Diablo (Computerspiel) Logo.svg','Демо без файлов оригинала'],
     ['Quake II','1997','https://q2.pieter.com/'],
     ['Quake III Arena','1999','https://q3js.com/'],
     ['Red Alert 2','2000','https://chronodivide.com/','','Нужны файлы оригинала'],
