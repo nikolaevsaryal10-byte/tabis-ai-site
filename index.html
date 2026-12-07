@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabis AI Research Lab — CD-ROM</title>
+<meta name="description" content="Модели, данные и результаты оценки исследовательской лаборатории Tabis AI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Pixelify+Sans:wght@400;600&amp;family=Unbounded:wght@400;600;750;850&amp;display=swap">
+<style>
+:root {
+  color-scheme:light;
+  --paper:#f0f0ea; --ink:#191a18; --primary:#00e599; --secondary:#51418c; --mid:#b9bab1;
+  --night:#1b1433; --sticker-pink:#ff9bdc;
+  --head:Unbounded, sans-serif; --pixel:"Pixelify Sans","Courier New",monospace; --mono:"IBM Plex Mono",monospace;
+  --weave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 32' shape-rendering='crispEdges'%3E%3Cpath fill='%23f0f0ea' d='M0 12h8v8H0zM8 8h4v16H8zM12 4h4v8h-4zm0 16h4v8h-4zM16 0h8v8h-8zm0 24h8v8h-8zM24 4h4v8h-4zm0 16h4v8h-4zM28 8h4v16h-4zM32 12h8v8h-8zM44 12h4v8h-4zm4-4h4v16h-4zm4 4h4v8h-4zm8 0h4v8h-4zM16 12h8v8h-8z'/%3E%3C/svg%3E");
+  --bayer:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath fill='%23191433' d='M0 0h4v4H0zm8 0h4v4H8zM4 4h4v4H4zm8 0h4v4h-4zM0 8h4v4H0zm8 0h4v4H8zm-4 4h4v4H4zm8 0h4v4h-4z'/%3E%3C/svg%3E");
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.81' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath d='M0 0h112v112H0z' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+html {scroll-behavior:smooth; scroll-padding-block:20px 104px}
+body {margin:0; color:var(--ink); background:var(--night); font:400 .94rem/1.53 var(--mono); overflow-x:clip}
+a {color:inherit; text-underline-offset:.18em}
+button {color:inherit; font:inherit}
+:focus-visible {outline:3px solid var(--primary); outline-offset:3px}
+.window :focus-visible, .taskbar :focus-visible, dialog :focus-visible {outline-color:var(--secondary)}
+.skip {position:fixed; z-index:200; left:12px; top:-100px; padding:8px; background:var(--paper)}
+.skip:focus {top:8px}
+.sprite {position:absolute}
+.icon {inline-size:32px; block-size:32px; flex:none; shape-rendering:crispEdges; image-rendering:pixelated}
+.wallpaper {position:fixed; z-index:-1; inset:0; pointer-events:none; background:var(--weave) repeat 0 0/128px 64px; opacity:.10; image-rendering:pixelated}
+.wallpaper::after {content:""; position:absolute; inset:0; border-inline:48px solid transparent; background:var(--bayer); mask-image:linear-gradient(90deg,black,transparent 19%,transparent 81%,black)}
+.workspace {width:min(1424px,calc(100% - 64px)); margin:0 auto; display:grid; grid-template-columns:124px minmax(0,1fr); gap:28px; padding:36px 0 104px}
+.shortcuts {display:flex; flex-direction:column; gap:9px; align-self:start; position:sticky; top:24px}
+.shortcut {color:var(--paper); display:flex; flex-direction:column; align-items:center; gap:4px; justify-content:center; min-height:72px; padding:4px; text-decoration:none; text-align:center; font:600 1rem/1 var(--pixel); border:2px solid transparent}
+.shortcut:hover,.shortcut:focus-visible {background:var(--paper); color:var(--night); border-color:var(--ink)}
+.desktop {display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:28px 16px; align-items:start; min-width:0; isolation:isolate}
+.window {position:relative; isolation:isolate; min-width:0; border:2px solid var(--ink); background:var(--paper); box-shadow:4px 4px 0 var(--mid),8px 8px 0 var(--ink); transform:translate(var(--x,0px),var(--y,0px)); z-index:var(--stack,var(--depth,1))}
+.window::before {content:""; position:absolute; z-index:-1; inset:0; background:var(--grain); opacity:.05; pointer-events:none}
+.titlebar {min-height:40px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 6px 4px 10px; background:var(--mid); color:var(--ink); border-bottom:2px solid var(--ink); font:600 1.16rem/1 var(--pixel)}
+.window.active > .titlebar {background:var(--primary)}
+.titlebar.handle {cursor:grab; touch-action:none}
+.titlebar.handle:active {cursor:grabbing}
+.window-name {display:flex; align-items:center; gap:8px; min-width:0; overflow-wrap:anywhere}
+.window-name .icon {width:24px; height:24px}
+.control {display:grid; place-items:center; min-width:28px; min-height:28px; padding:0 4px; border:2px solid var(--ink); background:var(--paper); font:600 1rem/1 var(--mono); cursor:pointer}
+.control:hover {background:var(--primary)}
+.window-body {padding:24px}
+h1,h2,h3,p {margin:0}
+h1,h2 {font:750 clamp(1.3rem,2.4vw,2.36rem)/1.13 var(--head); letter-spacing:-.055em}
+h3 {font:600 1rem/1.2 var(--pixel)}
+.welcome {grid-column:1/10; grid-row:1; --depth:2}
+.welcome-content {padding:32px clamp(28px,4.2vw,64px) 28px; position:relative; isolation:isolate}
+.welcome-content::before {content:""; position:absolute; z-index:-1; pointer-events:none; inset:12px; background:linear-gradient(var(--secondary),var(--secondary)) 0 0/20px 2px,linear-gradient(var(--secondary),var(--secondary)) 0 0/2px 20px,linear-gradient(var(--secondary),var(--secondary)) 100% 100%/20px 2px,linear-gradient(var(--secondary),var(--secondary)) 100% 100%/2px 20px; background-repeat:no-repeat}
+.kicker,.status,.file-kind,.readme-note {font-size:.77rem}
+.kicker {color:var(--secondary); font-weight:600}
+.file-kind {font-weight:600}
+.welcome h1 {font-size:clamp(3.1rem,6.6vw,6.75rem); margin:8px 0 12px; text-shadow:2px 2px 0 var(--secondary)}
+.hero-note {font:600 clamp(1.25rem,2.4vw,2.1rem)/1.2 var(--head); max-width:20ch}
+.intro {max-width:48ch; margin-top:16px}
+.actions,.badges {display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.actions {margin-top:20px}
+.command,.task-button {display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:4px 12px; border:2px solid var(--ink); background:var(--paper); text-decoration:none; font:600 .83rem/1.3 var(--mono); cursor:pointer}
+.command.primary {position:relative; isolation:isolate; background:var(--primary); box-shadow:inset 0 2px 0 #fff,4px 4px 0 var(--mid)}
+.command.primary::before {content:""; position:absolute; z-index:-1; inset:0 0 60%; background:var(--paper)}
+.command:hover,.task-button:hover {border-color:var(--secondary); text-decoration:underline}
+.command:active,.task-button:active {transform:translate(2px,2px)}
+.status {display:flex; flex-wrap:wrap; gap:4px 12px; justify-content:space-between; padding:8px 12px; border-top:2px solid var(--ink); background:var(--mid)}
+.ornament {height:28px; border-top:2px solid var(--ink); background:var(--weave) repeat-x 0 50%/64px 32px,var(--secondary); image-rendering:pixelated}
+.readme {grid-column:10/13; grid-row:1; margin:296px 0 0 -48px; --depth:4}
+.readme .window-body {padding:16px 20px 24px}
+.readme-note {margin:8px 0 12px}
+.tape {pointer-events:none; width:44px; height:12px; position:absolute; z-index:1; left:-9px; bottom:10px; background:var(--bayer),var(--primary); transform:rotate(-8deg); image-rendering:pixelated}
+.disk-window {grid-column:1/5; grid-row:2; margin-top:-44px; --depth:3}
+.disk-scene {display:grid; place-items:center; min-height:164px; position:relative; isolation:isolate; overflow:hidden; background:var(--secondary); border-bottom:2px solid var(--ink)}
+.disk-scene::before {content:""; position:absolute; z-index:-1; inset:0; background:repeating-linear-gradient(0deg,transparent 0 4px,var(--night) 4px 6px); opacity:.23}
+.cd-object {width:min(62%,156px); height:auto; image-rendering:pixelated; shape-rendering:crispEdges}
+.disk-label {font:600 clamp(1.1rem,1.9vw,1.6rem)/1.15 var(--pixel); padding:12px 16px 16px}
+.cartridges {grid-column:5/13; grid-row:2; margin:-2px 0 0 -48px; --depth:4}
+.models-body {display:grid; grid-template-columns:1.28fr 1fr; gap:12px; padding:24px}
+.models-heading {grid-column:1/-1}
+.badges {margin:12px 0 4px; gap:4px}
+.badge {width:88px; height:31px; border:2px solid var(--ink); background:var(--mid); display:grid; place-items:center; text-align:center; font:600 .62rem/1 var(--mono)}
+.badge:nth-child(odd) {background:var(--primary)}
+.cartridge {position:relative; display:grid; align-content:start; gap:8px; min-width:0; padding:24px 12px 16px; border:2px solid var(--ink); background:var(--mid)}
+.cartridge::before {content:""; position:absolute; inset:0 48% auto 12px; height:8px; background:repeating-linear-gradient(90deg,var(--ink) 0 2px,var(--mid) 2px 4px)}
+.cartridge.large {margin-top:20px; background:var(--paper)}
+.cartridge h3 {font:750 clamp(1.9rem,3.8vw,3.25rem)/1 var(--head)}
+.cartridge a {width:fit-content; min-height:44px; display:flex; align-items:center}
+.file-window {grid-column:1/8; grid-row:3; --depth:3; margin-top:-12px}
+.file-header {display:flex; align-items:center; gap:12px; margin-bottom:12px}
+.file-header .icon {color:var(--secondary)}
+.file-stat {display:flex; gap:4px; margin:4px 0 12px; font:600 clamp(2.2rem,4vw,3.7rem)/1 var(--pixel)}
+.digit {display:inline-grid; width:1em; height:1.17em; place-items:center; overflow:hidden; color:var(--primary); background:var(--night); border:2px solid var(--ink)}
+.digit > span {grid-area:1/1}
+.digit:first-child {margin-right:4px}
+.digit .prior {visibility:hidden}
+.odometer-roll .digit .prior {visibility:visible; animation:digit-out .6s cubic-bezier(.36,.1,.2,1) both}
+.odometer-roll .digit .actual {animation:digit-in .6s cubic-bezier(.36,.1,.2,1) both}
+@keyframes digit-in {from {transform:translateY(112%)} to {transform:translateY(0)}}
+@keyframes digit-out {from {transform:translateY(0);opacity:1} to {transform:translateY(-112%);opacity:0}}
+.file-bar {display:grid; grid-template-columns:6980fr 278fr 242fr; height:16px; margin:12px 0 8px; border:2px solid var(--ink)}
+.file-bar span {background:var(--primary)}
+.file-bar span:nth-child(2) {background:var(--secondary)}
+.file-bar span:last-child {background:var(--mid)}
+.legend {display:flex; flex-wrap:wrap; gap:4px 12px; padding:0; margin:0 0 12px; list-style:none; font-size:.75rem}
+.method {margin-top:12px; border-top:2px solid var(--mid)}
+.method summary {min-height:44px; padding-block:10px; cursor:pointer}
+.method ol {padding-left:24px; margin:0}
+.eval {grid-column:8/13; grid-row:3; margin:100px 0 0 -48px; --depth:5}
+.eval h2 {margin-bottom:12px}
+.histogram {height:72px; display:flex; align-items:end; gap:8px; padding:8px 12px 0; border:2px solid var(--ink); background:var(--night)}
+.histogram span {width:20%; height:calc(var(--value) * 100%); background:var(--primary)}
+.histogram span:first-child {background:var(--mid)}
+table {width:100%; border-collapse:collapse; text-align:left; font-size:.83rem; margin-top:12px}
+th,td {padding:8px; border:2px solid var(--mid)}
+th {background:var(--mid)}
+td:last-child {white-space:nowrap}
+.dialog-note {font-size:.78rem; margin-top:12px}
+.dialog-actions {display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; margin-top:12px}
+.sticker {position:absolute; z-index:4; display:grid; place-items:center; text-align:center; width:var(--size,72px); min-height:24px; padding:3px; border:3px solid #fff; background:var(--sticker-pink); color:var(--ink); box-shadow:3px 3px 0 var(--ink); font:600 .9rem/1 var(--pixel); transform:translate(var(--sx,0px),var(--sy,0px)) rotate(var(--angle,3deg)); user-select:none}
+.sticker.s {--size:40px; font-size:.72rem}
+.sticker.l {--size:120px}
+.sticker.green {background:var(--primary)}
+.sticker.paper {background:var(--paper)}
+.sticker.drag-sticker {cursor:grab; touch-action:none}
+.sticker svg {width:22px; height:22px; shape-rendering:crispEdges; image-rendering:pixelated}
+.tag-tongue {right:19%; top:-19px; --angle:-8deg}
+.tag-heart {right:-16px; bottom:16%; --angle:9deg}
+.tag-exp {right:44px; top:-16px; --angle:6deg}
+.tag-q4 {right:20%; bottom:-14px; --angle:-4deg}
+.tag-cd {right:-20px; top:26%; --angle:6deg}
+.tag-apache {left:4px; bottom:-16px; --angle:-4deg}
+.tag-gguf {right:12px; top:-16px; --angle:9deg}
+.tag-qwen {right:9px; bottom:-16px; --angle:3deg}
+.tag-rows {left:19%; top:-17px; --angle:-4deg}
+.tag-tokens {right:-20px; bottom:15%; --angle:3deg}
+.tag-eval {right:8px; top:-16px; --angle:-8deg}
+.spark {position:absolute; color:var(--primary); width:28px; height:28px; image-rendering:pixelated; shape-rendering:crispEdges; animation:spark 2.8s steps(2,end) infinite; pointer-events:none}
+.spark.a {right:24px; top:32px}
+.spark.b {left:12px; bottom:12px; animation-delay:-1.3s}
+@keyframes spark {0%,100% {opacity:.72; transform:translateY(0)} 50% {opacity:1; transform:translateY(-4px)}}
+.taskbar {position:fixed; z-index:80; inset:auto 0 0; background:var(--paper); border-top:4px solid var(--ink)}
+.taskbar-inner {min-height:56px; padding:4px 12px; display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px}
+.start {font:600 1.08rem var(--pixel); background:var(--primary); gap:6px}
+.start img {width:26px; height:26px; image-rendering:pixelated}
+.tray {margin-inline-start:auto; display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; font:600 .74rem var(--mono)}
+.tray time {min-width:5ch; font-variant-numeric:tabular-nums}
+dialog {width:min(440px,calc(100% - 24px)); padding:0; border:2px solid var(--ink); color:var(--ink); background:var(--paper); box-shadow:8px 8px 0 var(--ink)}
+dialog::backdrop {background:color-mix(in srgb,var(--night) 70%,transparent)}
+dialog p + p {margin-top:12px}
+.boot {position:fixed; z-index:150; inset:0; display:grid; place-items:center; background:var(--night); color:var(--primary); font:600 clamp(1rem,4vw,2rem)/1.5 var(--pixel)}
+.boot button {background:none; color:inherit; border:2px solid var(--primary); padding:12px; margin:12px; cursor:pointer}
+.boot.leave {animation:boot-out .18s ease-out both}
+@keyframes boot-out {to {opacity:0}}
+@media(min-width:1051px) {
+  .welcome-content {padding-right:clamp(90px,11vw,168px)}
+  .file-window .window-body {padding-right:clamp(64px,7vw,104px)}
+}
+@media(max-width:1050px) {
+  .workspace {width:min(820px,calc(100% - 28px)); grid-template-columns:1fr; padding:14px 0 92px; gap:16px}
+  .shortcuts {position:static; flex-direction:row; flex-wrap:wrap; gap:3px; justify-content:space-between}
+  .shortcut {flex:1 1 54px; min-height:56px; font-size:.87rem}
+  .desktop {display:flex; flex-direction:column; gap:20px}
+  .window {width:100%; margin:0; transform:none}
+  .disk-window,.readme {width:94%; align-self:flex-end}
+  .sticker:not(.mobile) {display:none}
+  .tag-cd,.tag-tokens {right:0}
+  .tag-heart {right:0}
+  .welcome-content,.window-body,.models-body {padding:20px}
+  .titlebar {min-height:48px; font-size:1.08rem}
+  .control,.command,.task-button {min-width:44px; min-height:44px}
+  .taskbar-inner {gap:3px; padding:4px}
+  .task-button {padding-inline:7px; font-size:.72rem}
+  .tray {font-size:.65rem; gap:4px}
+}
+@media(max-width:480px) {
+  .models-body {grid-template-columns:1fr}
+  .cartridge.large {margin-top:0}
+  .window-body,.welcome-content,.models-body {padding:16px}
+  .workspace {padding-bottom:126px}
+  .tray {margin-inline-start:4px}
+}
+@media(prefers-reduced-motion:reduce) {
+  html {scroll-behavior:auto}
+  .spark,.boot,.odometer-roll .digit span {animation:none!important}
+  .boot {display:none}
+}
+.research-window {grid-column:1/8}
+.press-window {grid-column:8/13}
+.extra-window h2 {margin-bottom:14px}
+.extra-window h3 {margin-top:16px}
+.extra-window p + p {margin-top:10px}
+.extra-window ul,.extra-window ol {padding-inline-start:24px}
+.extra-window li + li {margin-top:8px}
+.extra-window .actions {flex-wrap:wrap}
+@media(min-width:1051px) {
+  .extra-window {grid-row:4}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#desktop">К содержанию</a>
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-file" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1h7v1h1v1h1v1h1v11H3zm1 1v12h8V5H9V2zm6 1v1h1V3zM5 7h6v1H5zm0 2h6v1H5zm0 2h4v1H5z" fill-rule="evenodd"/></symbol>
+  <symbol id="i-window" viewBox="0 0 16 16"><path fill="currentColor" d="M1 2h14v12H1zm1 4v7h12V6zm1-2v1h1V4zm2 0v1h1V4z" fill-rule="evenodd"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 16 16"><path fill="currentColor" d="M2 3h12v10H2zm1 1v8h10V4zm2 1h6v1H5zm0 2h6v3H5z" fill-rule="evenodd"/></symbol>
+<symbol id="i-eval" viewBox="0 0 32 32"><path fill="currentColor" d="M2 4h28v24H2zm2 2v20h24V6zm3 14h4v4H7zm7-6h4v10h-4zm7-5h4v15h-4z" fill-rule="evenodd"/></symbol>
+  <symbol id="i-hf" viewBox="0 0 32 32"><path fill="currentColor" d="M4 4h24v4h4v16h-4v4H4v-4H0V8h4zm0 6v12h4v4h16v-4h4V10h-4V6H8v4zm4 1h4v5H8zm12 0h4v5h-4zm-9 7h10v4H11z" fill-rule="evenodd"/></symbol>
+  <symbol id="i-telegram" viewBox="0 0 32 32"><path fill="currentColor" d="M0 13h6v-2h6V9h6V7h6V5h8v4h-2v8h-2v8h-2v4h-4v-2h-4v-3h-4v3h-4v-8H6v-2H2v-2H0zm9 3h4v4h2v-3h4v-3h4v-3h-3v2h-6v2H9z" fill-rule="evenodd"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 7 7"><path fill="currentColor" d="M3 0h1v2h1v1h2v1H5v1H4v2H3V5H2V4H0V3h2V2h1z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 7 7"><path fill="currentColor" d="M1 0h2v1h1V0h2v1h1v3H6v1H5v1H4v1H3V6H2V5H1V4H0V1h1z"/></symbol>
+</svg>
+<div class="wallpaper" aria-hidden="true"></div>
+<div class="boot" id="boot" hidden><button type="button">TABIS BIOS 1.1 · LOADING САХА ТЫЛА</button></div>
+<div class="workspace">
+  <nav class="shortcuts" aria-label="Ярлыки рабочего стола">
+    <a class="shortcut" href="#models" ><svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg>Модели</a>
+    <a class="shortcut" href="#data" ><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Данные</a>
+    <a class="shortcut" href="#eval" ><svg class="icon" aria-hidden="true"><use href="#i-eval"/></svg>YakutEval</a>
+    <a class="shortcut" href="https://huggingface.co/tabisai" ><svg class="icon" aria-hidden="true"><use href="#i-hf"/></svg>Hugging Face</a>
+    <a class="shortcut" href="https://t.me/tabisai" ><svg class="icon" aria-hidden="true"><use href="#i-telegram"/></svg>Telegram</a>
+  </nav>
+<main id="desktop" class="desktop" tabindex="-1">
+  <section class="window welcome active" aria-labelledby="welcome-heading">
+    <span class="sticker tag-tongue l green mobile" aria-hidden="true">САХА ТЫЛА</span><span class="sticker tag-heart s" aria-hidden="true"><svg aria-hidden="true"><use href="#i-heart"/></svg></span>
+    <div class="titlebar live"><span class="window-name"><svg class="icon" aria-hidden="true"><use href="#i-window"/></svg>tabis.exe</span><div class="controls"><button hidden class="control" type="button" data-window-toggle aria-expanded="true" aria-controls="welcome-content" aria-label="Свернуть окно Tabis">−</button></div></div>
+    <div id="welcome-content">
+      <div class="welcome-content">
+        <p class="kicker">TABIS AI RESEARCH LAB</p>
+        <h1 id="welcome-heading">Tabis AI</h1>
+        <p class="hero-note">Языковые модели для саха тыла</p>
+        <p class="intro">Публикуем веса для локального запуска, обучающие данные и результаты оценки.</p>
+        <div class="actions"><a href="#models" class="command primary">Открыть модели</a><a href="#data" class="command">Посмотреть данные</a></div>
+      </div>
+      <div class="ornament" aria-hidden="true"></div>
+      <div class="status"><span>Языки: саха / русский</span><span>Статус: эксперимент</span></div>
+    </div>
+  </section>
+
+  <aside class="window readme" aria-label="Справка о проекте">
+    <span class="sticker tag-exp paper" aria-hidden="true">Эксперимент</span><span class="sticker tag-q4 green" aria-hidden="true">Q4_K_M</span>
+    <div class="titlebar"><span class="window-name"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>readme.txt</span><button hidden class="control" type="button" data-window-toggle aria-expanded="true" aria-controls="readme-content" aria-label="Свернуть: readme.txt">−</button></div>
+    <div id="readme-content" class="window-body">
+      <p>Независимый исследовательский проект из Намцев. Проверяем, как компактные модели Qwen можно адаптировать к саха тыла и запускать локально.</p>
+      <p class="readme-note">TABIS CD-ROM / 1.1 EXP</p>
+      <span class="tape" aria-hidden="true"></span>
+    </div>
+  </aside>
+
+  <aside class="window disk-window" aria-label="Диск Tabis 1.1">
+    <span class="sticker tag-cd l paper mobile" aria-hidden="true">1.1 EXP</span><span class="sticker tag-apache green" aria-hidden="true">Apache 2.0</span>
+    <div class="titlebar"><span class="window-name"><svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg>Выпуск Tabis 1.1</span><button hidden class="control" type="button" data-window-toggle aria-expanded="true" aria-controls="disk-content" aria-label="Свернуть: Выпуск Tabis 1.1">−</button></div>
+    <div id="disk-content">
+    <div class="disk-scene">
+      <svg class="spark a" aria-hidden="true"><use href="#i-spark"/></svg><svg class="spark b" aria-hidden="true"><use href="#i-spark"/></svg>
+      <svg class="cd-object" viewBox="0 0 112 108" aria-hidden="true">
+        <path fill="#191a18" d="M36 5h40v4h12v4h8v8h8v8h4v12h4v26h-4v12h-4v8h-8v8h-8v4H76v4H36v-4H24v-4h-8v-8H8v-8H4V67H0V41h4V29h4v-8h8v-8h8V9h12z"/>
+        <path fill="#f0f0ea" d="M36 9h40v4h12v4h8v8h4v8h4v12h4v18h-4v12h-4v8h-8v8h-8v4H72v4H40v-4H28v-4h-8v-8h-8v-8H8V63H4V45h4V33h4v-8h4v-8h8v-4h12z"/>
+        <path fill="#b9bab1" d="M7 54h98v9h-4v12h-4v8h-8v8h-8v4H69v4H43v-4H31v-4h-8v-8h-8v-8h-4V63H7z"/>
+        <path fill="#00e599" d="M65 13h11v4h12v4h8v8h4v8h4v12h-6v-8H86v4H74v4H62v-7h4V30h-5V18zM9 49h12v4h16v5h12v8h4v20h-8v9h-5v-4H28v-4h-8v-8h-8v-8H8V59H4v-6h5z"/>
+        <path fill="#51418c" d="M44 38h24v4h5v24h-5v4H44v-4h-5V42h5z"/>
+        <path fill="#f0f0ea" d="M48 43h16v4h4v14h-4v4H48v-4h-4V47h4z"/>
+        <path fill="#191a18" d="M51 48h10v3h3v7h-3v3H51v-3h-3v-7h3z"/>
+        <path fill="#191a18" d="M16 35h8v2h-8zm72 37h6v2h-6zm-8 9h6v2h-6zm-8 6h6v2h-6z"/>
+      </svg>
+    </div>
+    <p class="disk-label">Саха тыла<br>Tabis 1.1 Experimental</p>
+    <div class="status"><span>MEDIA ID: TABIS_11</span><span>SAKHA</span></div>
+    </div>
+  </aside>
+
+  <section id="models" class="window cartridges" aria-labelledby="models-heading">
+    <span class="sticker tag-gguf s mobile" aria-hidden="true">GGUF</span><span class="sticker tag-qwen paper" aria-hidden="true">Qwen3.5</span><span class="tape" aria-hidden="true"></span>
+    <div class="titlebar"><span class="window-name"><svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg>Модели</span><div class="controls"><button hidden class="control" type="button" data-window-toggle aria-expanded="true" aria-controls="models-content" aria-label="Свернуть окно моделей">−</button></div></div>
+    <div id="models-content">
+      <div class="window-body models-body">
+        <div class="models-heading"><h2 id="models-heading">Два картриджа Tabis 1.1</h2><div class="badges" aria-label="Форматы и материалы"><span class="badge">Apache 2.0</span><span class="badge">GGUF</span><span class="badge">Qwen3.5</span><span class="badge">Q4_K_M</span><span class="badge">Hugging Face</span></div></div>
+        <article class="cartridge"><span class="file-kind">TABIS_11_08B.GGUF</span><h3>0.8B</h3><p>На базе Qwen3.5-0.8B. Сборка Q4_K_M занимает около 505 МиБ. Обучалась локально на RTX 5060 с 8 ГБ видеопамяти.</p><a href="https://huggingface.co/tabisai/tabis1.1-0.8b-experimental">Карточка 0.8B</a></article>
+        <article class="cartridge large"><span class="file-kind">TABIS_11_4B.GGUF</span><h3>4B</h3><p>На базе Qwen3.5-4B. Сборка Q4_K_M занимает около 2,74 ГБ. Обучалась на облачной инфраструктуре Selectel.</p><a href="https://huggingface.co/tabisai/tabis1.1-4b-experimental">Карточка 4B</a></article>
+      </div>
+      <div class="status"><span>2 репозитория</span><span>Веса · адаптеры · скрипты</span><span>0.8B / 4B · Q4_K_M · 505 МиБ / 2,74 ГБ · +110 токенов</span></div>
+    </div>
+  </section>
+
+  <section id="data" class="window file-window" aria-labelledby="data-heading">
+    <span class="sticker tag-rows green mobile" aria-hidden="true">7 500</span><span class="sticker tag-tokens paper" aria-hidden="true">+110 токенов</span>
+    <div class="titlebar live"><span class="window-name"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>sakha-dialogues.jsonl</span><div class="controls"><button hidden class="control" type="button" data-window-toggle aria-expanded="true" aria-controls="data-content" aria-label="Свернуть окно датасета">−</button></div></div>
+    <div id="data-content">
+      <div class="window-body">
+        <div class="file-header"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><div><h2 id="data-heading">Файл диалогов</h2><span class="file-kind">TABIS SAKHA DIALOGUES · JSONL</span></div></div>
+        <p class="file-stat" aria-label="7 500"><span aria-hidden="true" class="digit"><span class="prior">0</span><span class="actual">7</span></span><span aria-hidden="true" class="digit"><span class="prior">2</span><span class="actual">5</span></span><span aria-hidden="true" class="digit"><span class="prior">8</span><span class="actual">0</span></span><span aria-hidden="true" class="digit"><span class="prior">3</span><span class="actual">0</span></span></p>
+        <p>Синтетические бытовые диалоги на саха с русскими исходными репликами. Сохранены роли участников. Не все примеры подтверждены носителями.</p>
+        <div class="file-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+        <ul class="legend"><li>6 980 обучение</li><li>278 валидация</li><li>242 тест</li></ul>
+        <a class="command" href="https://huggingface.co/datasets/tabisai/tabis-sakha-dialogues-7500">Открыть датасет</a>
+        <details class="method"><summary>Как адаптировали модели</summary><ol><li>Взяли готовые модели Qwen3.5 и добавили 110 токенов саха.</li><li>Продолжили обучение на <a href="https://huggingface.co/datasets/ailabykt/sakha-corpus-mono">монолингвальном корпусе</a>.</li><li>Донастроили на диалогах, собрали GGUF и провели оценку.</li></ol></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="eval" class="window eval" aria-labelledby="eval-heading">
+    <span class="sticker tag-eval mobile" aria-hidden="true">YakutEval</span>
+    <div class="titlebar"><span class="window-name"><svg class="icon" aria-hidden="true"><use href="#i-window"/></svg>Результаты оценки</span><div class="controls"><button hidden class="control" type="button" data-window-toggle aria-expanded="true" aria-controls="eval-content" aria-label="Свернуть окно оценки">−</button></div></div>
+    <div id="eval-content">
+      <div class="window-body">
+        <h2 id="eval-heading">YakutEval</h2>
+        <div class="histogram" aria-hidden="true"><span style="--value:.1633"></span><span style="--value:.4367"></span></div>
+        <table aria-label="Публичные результаты Tabis в YakutEval"><thead><tr><th scope="col">Запись</th><th scope="col">Overall</th></tr></thead><tbody><tr><td>Tabis 1.1 0.8B</td><td>0,1633</td></tr><tr><td>Tabis 1.1 4B Human Sensitivity</td><td>0,4367</td></tr></tbody></table>
+        <p class="dialog-note">Overall — среднее семи показателей. Это результаты отдельных прогонов. Автоматическая оценка не заменяет проверку ответов носителями саха.</p>
+        <div class="dialog-actions"><button type="button" class="command" id="show-notes" hidden>Как читать</button><a class="command primary" href="https://huggingface.co/datasets/lab-ii/yakuteval-results/tree/main">Исходные файлы</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="research" class="window extra-window research-window" aria-labelledby="research-heading">
+    <div class="titlebar"><span class="window-name"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>research.txt</span><button hidden class="control" type="button" data-window-toggle aria-expanded="true" aria-controls="research-content" aria-label="Свернуть окно исследования">−</button></div>
+    <div id="research-content" class="window-body">
+      <h2 id="research-heading">Как развивался Tabis</h2>
+      <p>Для саха тыла доступно меньше проверенных текстов и диалогов. Tabis исследует, как это ограничение влияет на адаптацию небольших моделей и их ответы на якутском.</p>
+      <ul>
+        <li><a href="https://huggingface.co/tabisai/tabis-1.0">Tabis 1.0</a> вышла в октябре 2026 года. В основе первого эксперимента лежали параллельные тексты на саха и русском.</li>
+        <li><strong>Tabis 1.1 0.8B</strong> получила 110 дополнительных токенов для текста саха. Обучение на текстах заняло около 20 часов, настройка на диалогах — ещё около шести.</li>
+        <li><strong>Tabis 1.1 4B</strong> продолжила обучение на монокорпусе саха примерно за сутки. Настройка на диалогах заняла около 30 минут. Обучающая смесь включала 9 678 диалогов, а отдельно опубликованный набор содержит 7 500.</li>
+      </ul>
+      <details class="method">
+        <summary>Как запустить локально</summary>
+        <ol>
+          <li>Скачайте GGUF Q4_K_M для <a href="https://huggingface.co/tabisai/tabis1.1-0.8b-experimental/tree/main/gguf">0.8B</a> или <a href="https://huggingface.co/tabisai/tabis1.1-4b-experimental/tree/main/gguf">4B</a>.</li>
+          <li>Откройте файл в совместимом локальном приложении, отключите Thinking и задайте вопрос на саха или русском.</li>
+          <li>Для сравнения ответов сохраняйте версию модели, формат весов и настройки генерации.</li>
+        </ol>
+      </details>
+      <p class="dialog-note">Вес GGUF на диске и расход памяти при запуске различаются. Модели могут ошибаться в фактах, переводе и выполнении инструкций.</p>
+    </div>
+  </section>
+
+  <section id="press" class="window extra-window press-window" aria-labelledby="press-heading">
+    <div class="titlebar"><span class="window-name"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>press-kit.txt</span><button hidden class="control" type="button" data-window-toggle aria-expanded="true" aria-controls="press-content" aria-label="Свернуть окно пресс-кита">−</button></div>
+    <div id="press-content" class="window-body">
+      <h2 id="press-heading">Автор и материалы</h2>
+      <p>Сарыал Николаев разрабатывает Tabis AI в Намцах. 5 декабря 2026 года он представил проект на V федеральном форуме «Цифровой алмаз» в Якутске.</p>
+      <h3>Технологическая поддержка</h3>
+      <p>Selectel предоставил облачную инфраструктуру для обучения версии 4B. Sulus.su помогает с консультациями, тестированием и оценкой моделей.</p>
+      <div class="actions">
+        <a class="command primary" href="https://drive.google.com/drive/folders/1VhMCPwMNIBEjhoKR_6av_f71qVqY7Ov4">Пресс-кит</a>
+        <a class="command" href="https://цифровойалмаз.рф/news/shkolnik-iz-yakutii-obuchil-kompaktnuyu-yazykovuyu-model-dlya-yakutskogo-yazyka">Новость форума</a>
+        <a class="command" href="mailto:tabis.support@gmail.com">Связаться</a>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+<footer class="taskbar">
+ <nav class="taskbar-inner" aria-label="Панель задач">
+  <a class="task-button start" href="#desktop"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM6YzJwYT0iaHR0cDovL2MycGEub3JnL21hbmlmZXN0Ij48cGF0aCBkPSJNMTU4LjMgMTUuMCBMMTU3LjcgMTUuMCBMMTU2LjkgMTUuMSBMMTU1LjkgMTUuNCBMMTU0LjcgMTUuOSBMMTUzLjMgMTYuNSBMMTUxLjggMTYuOSBMMTUwLjIgMTcuMiBMMTQ4LjYgMTcuNCBMMTQ2LjggMTcuNCBMMTQ1LjMgMTcuMyBMMTQ0LjEgMTcuMSBMMTQzLjIgMTYuOCBMMTQyLjYgMTYuNCBMMTQyLjAgMTYuMSBMMTQxLjQgMTUuOSBMMTQwLjggMTUuOCBMMTQwLjIgMTUuOCBMMTM5LjUgMTYuMCBMMTM4LjcgMTYuNCBMMTM3LjggMTcuMCBMMTM2LjggMTcuOCBMMTM2LjAgMTguNiBMMTM1LjMgMTkuNSBMMTM0LjggMjAuNSBMMTM0LjQgMjEuNSBMMTMzLjkgMjIuMyBMMTMzLjQgMjMuMSBMMTMyLjkgMjMuOCBMMTMyLjMgMjQuNCBMMTMxLjggMjUuMCBMMTMxLjUgMjUuNSBMMTMxLjQgMjUuOSBMMTMxLjQgMjYuMyBMMTMxLjMgMjYuNyBMMTMxLjEgMjcuMSBMMTMwLjggMjcuNSBMMTMwLjQgMjcuOSBMMTMwLjAgMjguMyBMMTI5LjYgMjguNiBMMTI5LjIgMjguOCBMMTI4LjggMjkuMCBMMTI4LjMgMjkuMiBMMTI3LjYgMjkuMiBMMTI2LjcgMjkuMyBMMTI1LjcgMjkuMyBMMTI0LjggMjkuNCBMMTIzLjkgMjkuNiBMMTIzLjAgMjkuOSBMMTIyLjIgMzAuMyBMMTIxLjUgMzAuNiBMMTIxLjAgMzAuOCBMMTIwLjUgMzAuOSBMMTIwLjEgMzAuOSBMMTE5LjYgMzAuNyBMMTE5LjEgMzAuNCBMMTE4LjYgMzAuMCBMMTE4LjAgMjkuNCBMMTE3LjMgMjkuMSBMMTE2LjUgMjkuMCBMMTE1LjYgMjkuMSBMMTE0LjYgMjkuNSBMMTEzLjcgMzAuMCBMMTEyLjggMzAuNiBMMTExLjkgMzEuMyBMMTExLjEgMzIuMSBMMTEwLjIgMzIuOCBMMTA5LjEgMzMuNCBMMTA3LjggMzMuOSBMMTA2LjUgMzQuMyBMMTA1LjMgMzQuOCBMMTA0LjMgMzUuNCBMMTAzLjUgMzYuMSBMMTAyLjkgMzYuOCBMMTAyLjMgMzcuNCBMMTAxLjcgMzcuOCBMMTAxLjEgMzguMCBMMTAwLjUgMzguMCBMOTkuOSAzOC4yIEw5OS4zIDM4LjYgTDk4LjcgMzkuMiBMOTguMSA0MC4wIEw5Ny42IDQwLjkgTDk3LjIgNDEuOSBMOTYuOSA0My4wIEw5Ni43IDQ0LjIgTDk2LjYgNDUuMiBMOTYuNiA0Ni4wIEw5Ni43IDQ2LjYgTDk2LjkgNDcuMCBMOTcuMiA0Ny4zIEw5Ny41IDQ3LjYgTDk3LjggNDcuOSBMOTguMiA0OC4xIEw5OC42IDQ4LjQgTDk5LjAgNDguOSBMOTkuNCA0OS42IEw5OS44IDUwLjQgTDEwMC4wIDUxLjAgTDEwMC4wIDUxLjYgTDk5LjggNTIuMSBMOTkuNCA1Mi41IEw5OS4xIDUyLjggTDk4LjggNTMuMCBMOTguNSA1My4xIEw5OC4zIDUzLjEgTDk4LjEgNTMuMiBMOTcuOSA1My40IEw5Ny43IDUzLjcgTDk3LjUgNTQuMSBMOTcuMSA1NC42IEw5Ni40IDU1LjEgTDk1LjQgNTUuNiBMOTQuMiA1Ni4yIEw5My4yIDU2LjkgTDkyLjMgNTcuNSBMOTEuNiA1OC4zIEw5MS4wIDU5LjEgTDkwLjQgNTkuNyBMODkuOSA2MC4xIEw4OS41IDYwLjMgTDg5LjEgNjAuMyBMODguNyA2MC40IEw4OC4zIDYwLjYgTDg3LjkgNjAuOSBMODcuNSA2MS4zIEw4Ny4yIDYxLjkgTDg3LjAgNjIuOCBMODYuOSA2NC4wIEw4Ni45IDY1LjMgTDg2LjggNjYuNCBMODYuNyA2Ny4yIEw4Ni42IDY3LjcgTDg2LjQgNjcuOSBMODUuOSA2OC4xIEw4NS4zIDY4LjIgTDg0LjMgNjguMiBMODMuMSA2OC4yIEw4Mi4wIDY4LjAgTDgwLjkgNjcuNSBMNzkuOCA2Ni43IEw3OC44IDY1LjcgTDc4LjEgNjQuOSBMNzcuNiA2NC4yIEw3Ny40IDYzLjcgTDc3LjQgNjMuMyBMNzcuMiA2Mi43IEw3Ni45IDYxLjkgTDc2LjUgNjAuOSBMNzUuOSA1OS43IEw3NS4yIDU4LjYgTDc0LjQgNTcuNiBMNzMuNSA1Ni43IEw3Mi41IDU1LjkgTDcxLjYgNTUuMyBMNzAuNyA1NC45IEw2OS44IDU0LjcgTDY5LjAgNTQuNyBMNjguNCA1NC44IEw2Ny45IDU0LjkgTDY3LjUgNTUuMCBMNjcuMyA1NS4yIEw2Ni44IDU1LjUgTDY1LjkgNTUuOCBMNjQuNiA1Ni4xIEw2My4xIDU2LjUgTDYxLjggNTYuOSBMNjAuOSA1Ny4yIEw2MC40IDU3LjQgTDYwLjIgNTcuNiBMNjAuMCA1OC4wIEw1OS45IDU4LjcgTDU5LjkgNTkuNyBMNTkuOSA2MC45IEw1OS42IDYyLjAgTDU5LjAgNjMuMSBMNTguMSA2NC4yIEw1Ni45IDY1LjEgTDU1LjcgNjUuOCBMNTQuNSA2Ni4yIEw1My4zIDY2LjMgTDUyLjEgNjYuMSBMNTEuMSA2NS45IEw1MC40IDY1LjYgTDQ5LjggNjUuMiBMNDkuNCA2NC44IEw0OC44IDY0LjYgTDQ4LjEgNjQuNCBMNDcuMyA2NC4zIEw0Ni4zIDY0LjMgTDQ1LjUgNjQuMyBMNDQuOSA2NC40IEw0NC41IDY0LjYgTDQ0LjMgNjQuNyBMNDQuMCA2NC45IEw0My42IDY1LjAgTDQzLjEgNjUuMCBMNDIuNSA2NS4wIEw0Mi4wIDY1LjEgTDQxLjUgNjUuMiBMNDEuMCA2NS4zIEw0MC42IDY1LjUgTDQwLjMgNjUuNyBMNDAuMSA2NS45IEw0MC4wIDY2LjEgTDQwLjAgNjYuMyBMMzkuOSA2Ni42IEwzOS43IDY2LjkgTDM5LjQgNjcuMiBMMzkuMCA2Ny42IEwzOC42IDY3LjkgTDM4LjIgNjguMSBMMzcuOCA2OC4yIEwzNy40IDY4LjIgTDM3LjAgNjguMSBMMzYuNiA2Ny45IEwzNi4yIDY3LjYgTDM1LjkgNjcuMiBMMzUuNSA2Ni45IEwzNS4xIDY2LjcgTDM0LjcgNjYuNiBMMzQuMyA2Ni42IEwzMy45IDY2LjcgTDMzLjUgNjYuOSBMMzMuMSA2Ny4yIEwzMi43IDY3LjYgTDMyLjQgNjguNCBMMzIuMiA2OS42IEwzMi4xIDcxLjIgTDMyLjEgNzMuMiBMMzIuMyA3NS4wIEwzMi44IDc2LjYgTDMzLjYgNzguMCBMMzQuNiA3OS4xIEwzNS40IDgwLjIgTDM2LjAgODEuMSBMMzYuMyA4MS44IEwzNi41IDgyLjQgTDM2LjkgODMuMCBMMzcuNCA4My42IEwzOC4wIDg0LjIgTDM4LjggODQuOCBMMzkuNCA4NS41IEwzOS44IDg2LjMgTDQwLjAgODcuMiBMNDAuMCA4OC4yIEw0MC4wIDg5LjAgTDM5LjkgODkuNiBMMzkuNyA5MC4wIEwzOS41IDkwLjIgTDM5LjQgOTAuNCBMMzkuMyA5MC43IEwzOS4yIDkxLjEgTDM5LjIgOTEuNSBMMzkuMSA5MS45IEwzOC45IDkyLjMgTDM4LjYgOTIuNyBMMzguMiA5My4wIEwzNy44IDkzLjUgTDM3LjQgOTQuMSBMMzcuMCA5NC44IEwzNi42IDk1LjYgTDM2LjMgOTYuNSBMMzYuMCA5Ny41IEwzNS44IDk4LjYgTDM1LjYgOTkuOCBMMzUuMyAxMDAuOCBMMzQuOSAxMDEuNyBMMzQuNCAxMDIuNSBMMzMuOCAxMDMuMSBMMzMuMiAxMDMuNiBMMzIuNiAxMDQuMCBMMzIuMCAxMDQuMyBMMzEuNCAxMDQuNSBMMzAuOCAxMDQuNyBMMzAuMyAxMDUuMCBMMjkuOSAxMDUuNCBMMjkuNSAxMDUuOCBMMjkuMiAxMDYuMyBMMjkuMCAxMDYuOSBMMjguOSAxMDcuNSBMMjguOSAxMDguMyBMMjkuMiAxMDkuMyBMMjkuNiAxMTAuNCBMMzAuNCAxMTEuNiBMMzEuNCAxMTMuMCBMMzIuMSAxMTUuMCBMMzIuNiAxMTcuNiBMMzIuOSAxMjAuOCBMMzIuOSAxMjQuNSBMMzMuMCAxMjcuNSBMMzMuMyAxMjkuNyBMMzMuOCAxMzEuMSBMMzQuNCAxMzEuNyBMMzQuOSAxMzMuMCBMMzUuMyAxMzUuMCBMMzUuNiAxMzcuNiBMMzUuOCAxNDEuMCBMMzYuMCAxNDMuNiBMMzYuMiAxNDUuNCBMMzYuMyAxNDYuNCBMMzYuNSAxNDYuNiBMMzcuMCAxNDYuNyBMMzcuNyAxNDYuOCBMMzguNiAxNDYuOSBMMzkuOCAxNDYuOSBMNDAuOCAxNDYuOSBMNDEuNSAxNDcuMCBMNDEuOSAxNDcuMiBMNDIuMSAxNDcuNCBMNDIuNCAxNDcuNSBMNDIuNyAxNDcuNiBMNDMuMCAxNDcuNyBMNDMuNCAxNDcuNyBMNDMuOCAxNDcuOCBMNDQuMiAxNDguMCBMNDQuNiAxNDguMyBMNDUuMCAxNDguNyBMNDUuMyAxNDkuMCBMNDUuNSAxNDkuMyBMNDUuNiAxNDkuNiBMNDUuNiAxNDkuNyBMNDUuOSAxNTAuMiBMNDYuNiAxNTAuOSBMNDcuNyAxNTEuOCBMNDkuMSAxNTMuMCBMNTAuMiAxNTQuMCBMNTAuOSAxNTQuOCBMNTEuNCAxNTUuNCBMNTEuNiAxNTUuOCBMNTEuOCAxNTYuMyBMNTEuOSAxNTYuOSBMNTEuOSAxNTcuNiBMNTEuOSAxNTguNCBMNTIuMSAxNTkuMSBMNTIuNSAxNTkuOCBMNTMuMSAxNjAuNSBMNTMuOSAxNjEuMSBMNTQuNiAxNjEuOCBMNTUuMSAxNjIuNyBMNTUuNCAxNjMuOCBMNTUuNiAxNjQuOSBMNTYuMCAxNjYuMSBMNTYuNSAxNjcuMiBMNTcuMSAxNjguMiBMNTcuOSAxNjkuMiBMNTguNSAxNzAuNCBMNTguOSAxNzEuOCBMNTkuMSAxNzMuNCBMNTkuMSAxNzUuMiBMNTkuMCAxNzYuNiBMNTguOSAxNzcuNiBMNTguOCAxNzguMSBMNTguNiAxNzguMyBMNTguNCAxNzguNiBMNTguMyAxNzkuMCBMNTguMyAxNzkuNSBMNTguMyAxODAuMSBMNTguNCAxODAuOCBMNTguNyAxODEuNSBMNTkuMiAxODIuMiBMNTkuOCAxODMuMCBMNjAuNSAxODMuNiBMNjEuMyAxODQuMCBMNjIuMiAxODQuMiBMNjMuMiAxODQuMiBMNjQuMCAxODQuMiBMNjQuNiAxODQuMSBMNjQuOSAxODMuOSBMNjUuMSAxODMuNyBMNjUuNCAxODMuNiBMNjUuNyAxODMuNSBMNjYuMCAxODMuNCBMNjYuNCAxODMuNCBMNjcuMCAxODMuMiBMNjcuOCAxODIuNyBMNjguOCAxODEuOSBMNzAuMCAxODAuOSBMNzEuMCAxODAuMiBMNzEuOCAxNzkuNyBMNzIuNCAxNzkuNCBMNzIuOCAxNzkuNCBMNzMuMiAxNzkuMyBMNzMuNiAxNzkuMSBMNzQuMCAxNzguOCBMNzQuNCAxNzguNCBMNzQuOCAxNzcuOSBMNzUuMiAxNzcuNCBMNzUuNiAxNzYuNyBMNzYuMCAxNzUuOSBMNzYuMyAxNzUuMCBMNzYuNiAxNzQuMSBMNzYuOSAxNzMuMiBMNzcuMSAxNzIuMiBMNzcuNCAxNzEuMiBMNzcuOSAxNzAuNCBMNzguNiAxNjkuNSBMNzkuMyAxNjguNyBMODAuMiAxNjguMSBMODEuMSAxNjcuNyBMODIuMCAxNjcuNSBMODMuMCAxNjcuNSBMODMuOSAxNjcuNiBMODQuNiAxNjcuNyBMODUuMSAxNjcuOCBMODUuNSAxNjguMCBMODUuOSAxNjguNCBMODYuNCAxNjguOSBMODcuMCAxNjkuNSBMODcuNiAxNzAuMyBMODguMiAxNzAuOSBMODguOCAxNzEuMyBMODkuNCAxNzEuNSBMOTAuMCAxNzEuNSBMOTAuNSAxNzEuNCBMOTAuOSAxNzEuMyBMOTEuMiAxNzEuMiBMOTEuNCAxNzEuMCBMOTEuNyAxNzAuOSBMOTIuMiAxNzAuOSBMOTIuOSAxNzEuMCBMOTMuNiAxNzEuMiBMOTQuNCAxNzEuNSBMOTUuMSAxNzEuOSBMOTUuNyAxNzIuNCBMOTYuMyAxNzMuMCBMOTYuOCAxNzMuNyBMOTcuMSAxNzQuNSBMOTcuMiAxNzUuNCBMOTcuMiAxNzYuNCBMOTcuMyAxNzcuMiBMOTcuNCAxNzcuOSBMOTcuNSAxNzguNCBMOTcuNyAxNzguOCBMOTguMCAxNzkuMiBMOTguMyAxNzkuNiBMOTguNiAxODAuMCBMOTkuMCAxODAuNCBMOTkuMyAxODAuOCBMOTkuNSAxODEuMSBMOTkuNiAxODEuMyBMOTkuNiAxODEuNSBMOTkuOSAxODEuOSBMMTAwLjMgMTgyLjQgTDEwMS4xIDE4My4wIEwxMDIuMSAxODMuOCBMMTAzLjQgMTg0LjQgTDEwNS4xIDE4NC44IEwxMDcuMSAxODUuMCBMMTA5LjUgMTg1LjAgTDExMS40IDE4NS4wIEwxMTIuNyAxODQuOSBMMTEzLjQgMTg0LjcgTDExMy42IDE4NC41IEwxMTQuMSAxODQuNCBMMTE0LjcgMTg0LjMgTDExNS43IDE4NC4yIEwxMTYuOSAxODQuMiBMMTE3LjggMTg0LjIgTDExOC41IDE4NC4xIEwxMTkuMCAxODMuOSBMMTE5LjIgMTgzLjcgTDEyMC4zIDE4My42IEwxMjIuMiAxODMuNSBMMTI1LjEgMTgzLjQgTDEyOC45IDE4My40IEwxMzEuOCAxODMuNCBMMTMzLjggMTgzLjMgTDEzNC45IDE4My4xIEwxMzUuMSAxODIuOSBMMTM1LjUgMTgyLjcgTDEzNi4yIDE4Mi41IEwxMzcuMSAxODIuMyBMMTM4LjMgMTgyLjEgTDEzOS4zIDE4MS45IEwxNDAuMSAxODEuNiBMMTQwLjcgMTgxLjIgTDE0MS4xIDE4MC44IEwxNDEuNyAxODAuNCBMMTQyLjQgMTgwLjAgTDE0My4yIDE3OS42IEwxNDQuMiAxNzkuMiBMMTQ1LjIgMTc4LjcgTDE0Ni4yIDE3OC4wIEwxNDcuMiAxNzcuMiBMMTQ4LjIgMTc2LjIgTDE0OS4wIDE3NS4zIEwxNDkuNiAxNzQuNiBMMTQ5LjkgMTc0LjEgTDE1MC4xIDE3My43IEwxNTAuMyAxNzMuMiBMMTUwLjQgMTcyLjYgTDE1MC40IDE3MS45IEwxNTAuNCAxNzEuMSBMMTUwLjUgMTcwLjUgTDE1MC42IDE3MC4wIEwxNTAuNyAxNjkuNiBMMTUwLjkgMTY5LjQgTDE1MS4xIDE2OS4wIEwxNTEuMiAxNjguNCBMMTUxLjIgMTY3LjYgTDE1MS4yIDE2Ni42IEwxNTEuMSAxNjUuNiBMMTUwLjggMTY0LjYgTDE1MC4zIDE2My43IEwxNDkuNyAxNjIuNyBMMTQ5LjMgMTYxLjcgTDE0OS4wIDE2MC44IEwxNDguOSAxNjAuMCBMMTQ4LjkgMTU5LjIgTDE0OC43IDE1OC4zIEwxNDguNCAxNTcuMyBMMTQ4LjAgMTU2LjIgTDE0Ny40IDE1NS4wIEwxNDYuOSAxNTMuOCBMMTQ2LjYgMTUyLjYgTDE0Ni41IDE1MS40IEwxNDYuNSAxNTAuMiBMMTQ2LjQgMTQ5LjMgTDE0Ni4zIDE0OC42IEwxNDYuMiAxNDguMiBMMTQ2LjAgMTQ4LjAgTDE0NS44IDE0Ny43IEwxNDUuNyAxNDcuNCBMMTQ1LjcgMTQ3LjEgTDE0NS43IDE0Ni43IEwxNDUuOSAxNDYuMSBMMTQ2LjQgMTQ1LjMgTDE0Ny4yIDE0NC4zIEwxNDguMiAxNDMuMSBMMTQ5LjAgMTQyLjEgTDE0OS42IDE0MS4yIEwxNDkuOSAxNDAuNCBMMTUwLjEgMTM5LjggTDE1MC41IDEzOS4zIEwxNTEuMCAxMzguOCBMMTUxLjYgMTM4LjMgTDE1Mi40IDEzNy45IEwxNTMuMSAxMzcuNSBMMTUzLjcgMTM3LjEgTDE1NC4yIDEzNi43IEwxNTQuNiAxMzYuMyBMMTU0LjkgMTM1LjkgTDE1NS4xIDEzNS40IEwxNTUuMiAxMzQuOSBMMTU1LjIgMTM0LjMgTDE1NS40IDEzMy42IEwxNTUuOCAxMzIuOSBMMTU2LjQgMTMyLjIgTDE1Ny4yIDEzMS40IEwxNTcuOCAxMzAuNSBMMTU4LjIgMTI5LjYgTDE1OC40IDEyOC43IEwxNTguNCAxMjcuNyBMMTU4LjMgMTI2LjggTDE1OC4xIDEyNS45IEwxNTcuOCAxMjUuMCBMMTU3LjQgMTI0LjIgTDE1Ni45IDEyMy41IEwxNTYuNSAxMjIuOCBMMTU1LjkgMTIyLjEgTDE1NS4zIDEyMS41IEwxNTQuOSAxMjEuMCBMMTU0LjYgMTIwLjUgTDE1NC40IDEyMC4xIEwxNTQuNCAxMTkuNyBMMTU0LjQgMTE5LjMgTDE1NC4zIDExOS4wIEwxNTQuMSAxMTguOCBMMTUzLjkgMTE4LjYgTDE1My44IDExOC4yIEwxNTMuNyAxMTcuNyBMMTUzLjYgMTE3LjEgTDE1My42IDExNi4zIEwxNTMuNyAxMTUuNiBMMTUzLjggMTE1LjEgTDE1My45IDExNC44IEwxNTQuMSAxMTQuNiBMMTU0LjIgMTEzLjkgTDE1NC4yIDExMi43IEwxNTQuMSAxMTEuMCBMMTUzLjkgMTA4LjggTDE1My45IDEwNy4xIEwxNTQuMCAxMDUuOCBMMTU0LjIgMTA1LjAgTDE1NC42IDEwNC42IEwxNTUuMiAxMDQuMyBMMTU2LjAgMTA0LjEgTDE1Ny4wIDEwNC4wIEwxNTguMiAxMDQuMCBMMTU5LjIgMTAzLjkgTDE2MC4wIDEwMy44IEwxNjAuNiAxMDMuNyBMMTYxLjAgMTAzLjUgTDE2MS40IDEwMy4yIEwxNjEuOCAxMDIuOSBMMTYyLjIgMTAyLjYgTDE2Mi42IDEwMi4yIEwxNjIuOSAxMDEuOCBMMTYzLjEgMTAxLjUgTDE2My4yIDEwMS4zIEwxNjMuMiAxMDEuMSBMMTYzLjMgMTAwLjggTDE2My42IDEwMC41IEwxNjQuMCAxMDAuMiBMMTY0LjYgOTkuOCBMMTY1LjEgOTkuMSBMMTY1LjQgOTguMCBMMTY1LjUgOTYuNSBMMTY1LjUgOTQuNyBMMTY1LjMgOTMuMiBMMTY0LjggOTEuOSBMMTY0LjAgOTAuOSBMMTYzLjEgOTAuMSBMMTYyLjEgODkuMSBMMTYxLjIgODcuOSBMMTYwLjQgODYuNSBMMTU5LjYgODQuOSBMMTU5LjIgODMuNCBMMTU5LjMgODEuOSBMMTU5LjkgODAuNCBMMTYwLjkgNzkuMCBMMTYxLjYgNzcuOSBMMTYyLjEgNzcuMCBMMTYyLjQgNzYuNCBMMTYyLjQgNzYuMCBMMTYyLjUgNzUuNCBMMTYyLjggNzQuNyBMMTYzLjMgNzMuOSBMMTYzLjggNzIuOSBMMTY0LjMgNzIuMCBMMTY0LjYgNzEuNCBMMTY0LjcgNzAuOCBMMTY0LjcgNzAuNCBMMTY0LjggNzAuMCBMMTY1LjAgNjkuNiBMMTY1LjMgNjkuMiBMMTY1LjcgNjguOCBMMTY2LjEgNjguNSBMMTY2LjUgNjguMyBMMTY2LjkgNjguMiBMMTY3LjMgNjguMiBMMTY3LjcgNjguMSBMMTY4LjEgNjcuOSBMMTY4LjUgNjcuNiBMMTY4LjkgNjcuMiBMMTY5LjIgNjYuNiBMMTY5LjQgNjUuNyBMMTY5LjUgNjQuNiBMMTY5LjUgNjMuMiBMMTY5LjUgNjIuMSBMMTY5LjQgNjEuMyBMMTY5LjIgNjAuOCBMMTY5LjAgNjAuNiBMMTY4LjkgNjAuMyBMMTY4LjggNjAuMCBMMTY4LjcgNTkuNyBMMTY4LjcgNTkuMyBMMTY4LjUgNTguNyBMMTY4LjEgNTguMCBMMTY3LjUgNTcuMiBMMTY2LjcgNTYuMiBMMTY2LjEgNTUuMSBMMTY1LjcgNTMuOCBMMTY1LjUgNTIuMyBMMTY1LjUgNTAuNyBMMTY1LjcgNDkuNCBMMTY2LjAgNDguMyBMMTY2LjQgNDcuNSBMMTY3LjAgNDYuOSBMMTY3LjUgNDYuNCBMMTY3LjkgNDYuMSBMMTY4LjIgNDYuMCBMMTY4LjQgNDYuMCBMMTY4LjcgNDUuOCBMMTY5LjEgNDUuNCBMMTY5LjYgNDQuOCBMMTcwLjIgNDQuMCBMMTcwLjcgNDMuMSBMMTcwLjkgNDIuMSBMMTcxLjEgNDEuMCBMMTcxLjEgMzkuOCBMMTcxLjAgMzguOCBMMTcwLjggMzguMCBMMTcwLjUgMzcuNCBMMTcwLjEgMzcuMCBMMTY5LjYgMzYuNyBMMTY4LjkgMzYuNSBMMTY4LjAgMzYuNCBMMTY3LjAgMzYuNCBMMTY1LjkgMzYuMSBMMTY0LjcgMzUuNCBMMTYzLjUgMzQuNCBMMTYyLjEgMzMuMCBMMTYxLjAgMzEuNyBMMTYwLjMgMzAuNiBMMTYwLjAgMjkuNyBMMTYwLjAgMjguOSBMMTYwLjEgMjguMCBMMTYwLjQgMjcuMCBMMTYwLjkgMjUuOSBMMTYxLjUgMjQuNyBMMTYxLjkgMjMuNSBMMTYyLjIgMjIuMyBMMTYyLjQgMjEuMiBMMTYyLjQgMjAuMCBMMTYyLjIgMTguOSBMMTYxLjggMTcuOSBMMTYxLjIgMTcuMCBMMTYwLjQgMTYuMiBMMTU5LjYgMTUuNiBMMTU4LjkgMTUuMloiIGZpbGw9IiMwMGU1OTkiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMDIuNCAxMjMuNSkgcm90YXRlKC02KSBzY2FsZSgwLjA1NiAtMC4wNTYpIHRyYW5zbGF0ZSgtMzg0IC02ODQpIj48cGF0aCBkPSJNNzE4IDExMThINTE3VjEzODRIMTY4VjExMThIMjBWODU5SDE2OFYzMTFDMTY4IDk4IDI5MyAtMTYgNTMwIC0xNkM1OTYgLTE2IDY3MCAtOSA3NDggMTNMNzAzIDI2N0M2ODQgMjYyIDYzMCAyNTUgNjA2IDI1NUM1NDMgMjU1IDUxNyAyODMgNTE3IDM0MlY4NTlINzE4WiIgZmlsbD0iIzA3MWIyYiIvPjwvZz48bWV0YWRhdGE+PGMycGE6bWFuaWZlc3Q+QUFBV2dtcDFiV0lBQUFBZWFuVnRaR015Y0dFQUVRQVFnQUFBcWdBNG0zRURZekp3WVFBQUFCWmNhblZ0WWdBQUFFZHFkVzFrWXpKdFlRQVJBQkNBQUFDcUFEaWJjUU4xY200Nll6SndZVG94TURRd1pHVmhZaTAwTWpreUxUUTVNMk10T1RoaE5TMDVOVFJqTUdRNE1qRmpNemdBQUFBRGwycDFiV0lBQUFBcGFuVnRaR015WVhNQUVRQVFnQUFBcWdBNG0zRURZekp3WVM1aGMzTmxjblJwYjI1ekFBQUFBTHhxZFcxaUFBQUFSR3AxYldSalltOXlBQkVBRUlBQUFLb0FPSnR4RTJNeWNHRXVhVzVuY21Wa2FXVnVkQzUyTXdBQUFBQVlZekp6YUgvTHBnT1UvKzFJV2VnMjZUWmZHNVVBQUFCd1kySnZjcU5wWkdNNlptOXliV0YwYldsdFlXZGxMM04yWnl0NGJXeHFhVzV6ZEdGdVkyVkpSSGdzZUcxd09tbHBaRG95TTJZNU9ETTNNaTB6WXpNeUxUUm1NR1V0WWpsa09TMDNNMk14TVRNNU1tSTBNakJzY21Wc1lYUnBiMjV6YUdsd2FIQmhjbVZ1ZEU5bUFBQUI0bXAxYldJQUFBQkJhblZ0WkdOaWIzSUFFUUFRZ0FBQXFnQTRtM0VUWXpKd1lTNWhZM1JwYjI1ekxuWXlBQUFBQUJoak1uTm9McDF1S1ZiWDJaUWtDMEF4NWdvc2dBQUFBWmxqWW05eW9tZGhZM1JwYjI1emdxSm1ZV04wYVc5dWEyTXljR0V1YjNCbGJtVmthbkJoY21GdFpYUmxjbk9oYTJsdVozSmxaR2xsYm5SemdhSmpkWEpzZUMxelpXeG1JMnAxYldKbVBXTXljR0V1WVhOelpYSjBhVzl1Y3k5ak1uQmhMbWx1WjNKbFpHbGxiblF1ZGpOa2FHRnphRmdnRTZWNndmS245MXJuMGQyZndvZ3U2M3lXSFM0ZERrS0gwVU1zWTVVTC9oeWtabUZqZEdsdmJuZ2RZMjl0TG1GdWRHaHliM0JwWXk1amJHRjFaR1V1Y0hKdmRtbGtaV1JxY0dGeVlXMWxkR1Z5YzZGNEgyTnZiUzVoYm5Sb2NtOXdhV011YjNKcFoybHVMV052Ym1acFpHVnVZMlZuZFc1cmJtOTNibXRrWlhOamNtbHdkR2x2Ym5obVEyeGhkV1JsSUhCeWIzWnBaR1ZrSUhSb2FYTWdabWxzWlNCaGRDQjBhR1VnY21WeGRXVnpkQ0J2WmlCaElIVnpaWElnWVc1a0lHMWhlU0JvWVhabElHTnlaV0YwWldRZ2IzSWdiVzlrYVdacFpXUWdkR2hsSUdacGJHVWdZMjl1ZEdWdWRITXViWE52Wm5SM1lYSmxRV2RsYm5TaFpHNWhiV1ZtUTJ4aGRXUmxjbUZzYkVGamRHbHZibk5KYm1Oc2RXUmxaUFVBQUFESWFuVnRZZ0FBQUVCcWRXMWtZMkp2Y2dBUkFCQ0FBQUNxQURpYmNSTmpNbkJoTG1oaGMyZ3VaR0YwWVFBQUFBQVlZekp6YVAwYzlyemhCL3FVVTM0ODNjb2hOTHdBQUFDQVkySnZjcVZqWVd4blpuTm9ZVEkxTm1Od1lXUk1BQUFBQUFBQUFBQUFBQUFBWkdoaGMyaFlJRTdWWlBPRjRlQlVLMjBhdXlINEtOMFdITDNPblV3WnNOQm1FcFpPc1NXQVpHNWhiV1Z1YW5WdFltWWdiV0Z1YVdabGMzUnFaWGhqYkhWemFXOXVjNEdpWlhOMFlYSjBHU01LWm14bGJtZDBhQmtlQkFBQUFqNXFkVzFpQUFBQUoycDFiV1JqTW1Oc0FCRUFFSUFBQUtvQU9KdHhBMk15Y0dFdVkyeGhhVzB1ZGpJQUFBQUNEMk5pYjNLbFkyRnNaMlp6YUdFeU5UWnBjMmxuYm1GMGRYSmxlRTF6Wld4bUkycDFiV0ptUFM5ak1uQmhMM1Z5Ympwak1uQmhPakV3TkRCa1pXRmlMVFF5T1RJdE5Ea3pZeTA1T0dFMUxUazFOR013WkRneU1XTXpPQzlqTW5CaExuTnBaMjVoZEhWeVpXcHBibk4wWVc1alpVbEVlQ3g0YlhBNmFXbGtPbUppWlRrNU1tUmpMV00wT0RVdE5EazJOUzFoWWpGbUxXTXlZekkwTURkak56RmxNSEpqY21WaGRHVmtYMkZ6YzJWeWRHbHZibk9Eb21OMWNteDRMWE5sYkdZamFuVnRZbVk5WXpKd1lTNWhjM05sY25ScGIyNXpMMk15Y0dFdWFXNW5jbVZrYVdWdWRDNTJNMlJvWVhOb1dDQVRwWHJCOHFmM1d1ZlIzWi9DaUM3cmZKWWRMaDBPUW9mUlF5eGpsUXYrSEtKamRYSnNlQ3B6Wld4bUkycDFiV0ptUFdNeWNHRXVZWE56WlhKMGFXOXVjeTlqTW5CaExtRmpkR2x2Ym5NdWRqSmthR0Z6YUZnZ2JxSGp5TXdIaFYzdlZpWnZQUFR2VStkT0kySVhWdUVodkFrblU4VXR2VHVpWTNWeWJIZ3BjMlZzWmlOcWRXMWlaajFqTW5CaExtRnpjMlZ5ZEdsdmJuTXZZekp3WVM1b1lYTm9MbVJoZEdGa2FHRnphRmdnSkVCUnBvQ0I5YjlwaWZJdm1KUk5QSWRvUm1Hbm1FS29RN2l3M3g1MEEzcDBZMnhoYVcxZloyVnVaWEpoZEc5eVgybHVabStqWkc1aGJXVnZRVzUwYUhKdmNHbGpJRVpwYkdWelozWmxjbk5wYjI1bE1TNHdMakJyYzNCbFkxWmxjbk5wYjI1bE1pNDBMakFBQUJBNGFuVnRZZ0FBQUNocWRXMWtZekpqY3dBUkFCQ0FBQUNxQURpYmNRTmpNbkJoTG5OcFoyNWhkSFZ5WlFBQUFCQUlZMkp2Y3RLRVdRSVNvZ0VtR0NGWkFnb3dnZ0lHTUlJQmphQURBZ0VDQWhSQTVhQUs3c0k1MEw2NGcvb0dRZ1U5WjFVVEFEQUtCZ2dxaGtqT1BRUURBekJKTVJjd0ZRWURWUVFLRXc1QmJuUm9jbTl3YVdNc0lGQkNRekV1TUN3R0ExVUVBeE1sUVc1MGFISnZjR2xqSUVOdmJuUmxiblFnUTNKbFpHVnVkR2xoYkhNZ1VtOXZkQ0JEUVRBZUZ3MHlOakE0TURjeE9EUXpOVFphRncweU9EQTRNRFl4T1RRek5UWmFNRVF4RnpBVkJnTlZCQW9URGtGdWRHaHliM0JwWXl3Z1VFSkRNU2t3SndZRFZRUURFeUJCYm5Sb2NtOXdhV01nUTJ4aGRXUmxJRU52Ym5SbGJuUWdVMmxuYm1sdVp6QlpNQk1HQnlxR1NNNDlBZ0VHQ0NxR1NNNDlBd0VIQTBJQUJKaDZDbXZMVUJnRkZOVTB2VUtsT1Z0RTZkamQxN0w1U3V3WDBMZW1GaXNCTTNka2QvM2N5anhGQTNRbzVTNDZmWDAvaWhZMFZaN21mYjlLRjcwM3Q1T2pXREJXTUE0R0ExVWREd0VCL3dRRUF3SUhnREFWQmdOVkhTVUVEakFNQmdvckJnRUVBWVBvWGdJQk1Bd0dBMVVkRXdFQi93UUNNQUF3SHdZRFZSMGpCQmd3Rm9BVXpsSGlCSUZPWkZzaitPUEV6NW8rbk1IWFhNSXdDZ1lJS29aSXpqMEVBd01EWndBd1pBSXdNWE1kRko0QmV0TExWWTdPUnVFOW5vcWJiQVpPWm4vYUFyWHlUd0ZBWmZLclB6eEYydlBvSk5mMStVQ2RnMVhHQWpCd1gxemQ5V0dxWWtxbUw1U0ZxdzFReVNqcjF6SmZwSk05KzFyZER3U1BMTU9QT2pLdWlYam9VL3BVVWVHOVJ3bWhZM0JoWkZrTm5nQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBUFpZUU1KZjZBbzRPZHFsQ1hwcGpCYzNIT2RxQWJSYzFMdDFZc2xEODFZVWs3RXF1cEg4Wm0vSC8xb2JoMjI0ek1yZXJSaU5kVWtkOG1QOXVrNUJXUmx4VDRFPTwvYzJwYTptYW5pZmVzdD48L21ldGFkYXRhPjwvc3ZnPg==" alt="">Tabis</a>
+  <a class="task-button" href="#models">Модели</a><a class="task-button" href="#data">Данные</a><a class="task-button" href="#eval">Оценка</a><a class="task-button" href="#press">Пресс-кит</a>
+  <span class="tray"><span>Tabis AI Research Lab</span><span>САХА · РУС</span><time id="clock" aria-label="Время в Якутске" hidden></time></span>
+ </nav>
+</footer>
+
+<dialog id="eval-notes" aria-labelledby="notes-heading">
+  <div class="titlebar"><span id="notes-heading">Как читать YakutEval</span><form method="dialog"><button class="control" aria-label="Закрыть справку">×</button></form></div>
+  <div class="window-body"><p>Overall усредняет семь автоматических показателей. Для оценки естественности саха тыла нужна дополнительная обратная связь носителей.</p><p>Здесь собраны два опубликованных прогона. По ним нельзя отделить влияние размера модели от различий в условиях оценки.</p><form class="dialog-actions" method="dialog"><button class="command primary">Понятно</button></form></div>
+</dialog>
+<script>
+  const desktop = document.querySelector('.desktop');
+  const fine = matchMedia('(min-width:1051px) and (pointer:fine)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const windows = Array.from(desktop.querySelectorAll('.window'));
+  let stack = 9;
+  let dragging = null;
+  let pointerFrame = 0;
+  const positions = new WeakMap();
+  function activate(win, raise = true) {
+    windows.forEach(item => item.classList.toggle('active', item === win));
+    if (raise && fine.matches) win.style.setProperty('--stack', String(++stack));
+  }
+  function expand(button, show) {
+    const title = button.closest('.titlebar').querySelector('.window-name').textContent.trim();
+    document.getElementById(button.getAttribute('aria-controls')).hidden = !show;
+    button.setAttribute('aria-expanded', String(show));
+    button.setAttribute('aria-label', (show ? 'Свернуть: ' : 'Развернуть: ') + title);
+    button.textContent = show ? '−' : '+';
+  }
+  function followHash(link) {
+    const win = document.getElementById(link.hash.slice(1));
+    if (!win?.classList.contains('window')) return;
+    const toggle = win.querySelector('[data-window-toggle]');
+    if (toggle?.getAttribute('aria-expanded') === 'false') expand(toggle, true);
+    activate(win);
+  }
+  function move(item, x, y, sticker = item.classList.contains('sticker')) {
+    const previous = positions.get(item) || {x:0,y:0};
+    const box = item.getBoundingClientRect();
+    const area = desktop.getBoundingClientRect();
+    const clamp = (n, low, high) => Math.min(high, Math.max(low,n));
+    const span = sticker ? 36 : 20;
+    const left = Math.max(12, area.left - span);
+    const right = Math.min(innerWidth - 16, area.right + span);
+    const minX = left - box.left + previous.x;
+    const maxX = right - box.right + previous.x;
+    const maxY = area.bottom - box.bottom + previous.y + 32;
+    const minY = area.top - box.top + previous.y - 20;
+    const next = {x:clamp(x,Math.min(minX,maxX),Math.max(minX,maxX)),y:clamp(y,Math.min(minY,maxY),Math.max(minY,maxY))};
+    positions.set(item,next);
+    item.style.setProperty(sticker ? '--sx' : '--x', next.x + 'px');
+    item.style.setProperty(sticker ? '--sy' : '--y', next.y + 'px');
+  }
+  function startDrag(event, item, handle, win) {
+    if (!fine.matches || event.button !== 0 || event.target.closest('button')) return;
+    const origin = positions.get(item) || {x:0,y:0};
+    dragging = {id:event.pointerId,item,handle,x:event.clientX,y:event.clientY,origin,pending:null};
+    activate(win);
+    handle.setPointerCapture(event.pointerId);
+  }
+  function movePointer(event) {
+    const active = dragging;
+    if (active?.id !== event.pointerId) return;
+    active.pending = [active.origin.x + event.clientX - active.x,active.origin.y + event.clientY - active.y];
+    if (!pointerFrame) pointerFrame = requestAnimationFrame(() => {
+      pointerFrame = 0;
+      if (dragging === active && active.pending) move(active.item,...active.pending);
+    });
+  }
+  function stopDrag(event) {
+    if (dragging?.id !== event.pointerId) return;
+    if (event.type === 'pointerup' && dragging.pending) move(dragging.item,...dragging.pending);
+    dragging = null;
+  }
+  for (const win of windows) {
+    const bar = win.querySelector('.titlebar');
+    const toggle = bar.querySelector('[data-window-toggle]');
+    if (toggle) {
+      toggle.hidden = false;
+      toggle.addEventListener('click',() => expand(toggle,toggle.getAttribute('aria-expanded') !== 'true'));
+    }
+    win.addEventListener('pointerdown',() => activate(win));
+    for (const handle of [bar,...win.querySelectorAll('.sticker')]) {
+      const item = handle === bar ? win : handle;
+      handle.addEventListener('pointerdown',event => startDrag(event,item,handle,win));
+      handle.addEventListener('pointermove',movePointer);
+      for (const name of ['pointerup','pointercancel','lostpointercapture']) handle.addEventListener(name,stopDrag);
+    }
+    const arrows = {ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,-8],ArrowDown:[0,8]};
+    bar.addEventListener('keydown',event => {
+      if (!fine.matches || event.target !== bar || !arrows[event.key]) return;
+      event.preventDefault();
+      const p = positions.get(win) || {x:0,y:0};
+      activate(win);
+      move(win,p.x + arrows[event.key][0],p.y + arrows[event.key][1]);
+    });
+  }
+  function configureHandles() {
+    for (const win of windows) {
+      const bar = win.querySelector('.titlebar');
+      bar.classList.toggle('handle',fine.matches);
+      if (fine.matches) {bar.tabIndex = 0; bar.title = 'Переместить окно: стрелки';}
+      else {bar.removeAttribute('tabindex'); bar.removeAttribute('title');}
+      win.querySelectorAll('.sticker').forEach(item => item.classList.toggle('drag-sticker',fine.matches));
+    }
+  }
+  configureHandles();
+  fine.addEventListener('change',configureHandles);
+  document.querySelectorAll('a[href^="#"]').forEach(link => link.addEventListener('click',() => followHash(link)));
+  followHash(location);
+  const notes = document.querySelector('#eval-notes');
+  const help = document.querySelector('#show-notes');
+  if (typeof notes.showModal === 'function') {help.hidden = false; help.onclick = () => notes.showModal();}
+  const clock = document.querySelector('#clock');
+  const formatClock = new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Yakutsk'});
+  const writeTime = () => {clock.textContent = formatClock.format(new Date());};
+  writeTime();
+  clock.hidden = false;
+  setInterval(writeTime,1000);
+  const counter = document.querySelector('.file-stat');
+  if (!reduced.matches && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {counter.classList.add('odometer-roll'); observer.disconnect();}
+    });
+    observer.observe(counter);
+  }
+  const boot = document.querySelector('#boot');
+  let showBoot = !reduced.matches;
+  try {
+    showBoot &&= !sessionStorage.getItem('tabis-os-boot');
+    if (showBoot) sessionStorage.setItem('tabis-os-boot','1');
+  } catch {showBoot = false;}
+  if (showBoot) {
+    const dismiss = () => {
+      if (boot.hidden || boot.classList.contains('leave')) return;
+      boot.classList.add('leave'); setTimeout(() => {boot.hidden = true;},180);
+    };
+    boot.hidden = false;
+    boot.addEventListener('click',dismiss);
+    window.addEventListener('keydown',dismiss,{once:true});
+    setTimeout(dismiss,995);
+  }
+</script>
+</body>
+</html>
+
+
