@@ -21,7 +21,7 @@
 }
 * {box-sizing:border-box}
 [hidden] {display:none!important}
-html {scroll-behavior:smooth; scroll-padding-block:20px 104px}
+html {scroll-behavior:auto; scroll-padding-block:20px 104px}
 body {margin:0; color:var(--ink); background:var(--night); font:400 .94rem/1.53 var(--mono); overflow-x:clip}
 a {color:inherit; text-underline-offset:.18em}
 button {color:inherit; font:inherit}
@@ -98,10 +98,10 @@ h3 {font:600 1rem/1.2 var(--pixel)}
 .digit > span {grid-area:1/1}
 .digit:first-child {margin-right:4px}
 .digit .prior {visibility:hidden}
-.odometer-roll .digit .prior {visibility:visible; animation:digit-out .6s cubic-bezier(.36,.1,.2,1) both}
-.odometer-roll .digit .actual {animation:digit-in .6s cubic-bezier(.36,.1,.2,1) both}
+.odometer-roll .digit .prior {visibility:visible; animation:digit-out 180ms steps(3,end) both}
+.odometer-roll .digit .actual {animation:digit-in 180ms steps(3,end) both}
 @keyframes digit-in {from {transform:translateY(112%)} to {transform:translateY(0)}}
-@keyframes digit-out {from {transform:translateY(0);opacity:1} to {transform:translateY(-112%);opacity:0}}
+@keyframes digit-out {from {transform:translateY(0)} to {transform:translateY(-112%)}}
 .file-bar {display:grid; grid-template-columns:6980fr 278fr 242fr; height:16px; margin:12px 0 8px; border:2px solid var(--ink)}
 .file-bar span {background:var(--primary)}
 .file-bar span:nth-child(2) {background:var(--secondary)}
@@ -175,8 +175,6 @@ dialog::backdrop {background:color-mix(in srgb,var(--night) 70%,transparent)}
 dialog p + p {margin-top:12px}
 .boot {position:fixed; z-index:150; inset:0; display:grid; place-items:center; background:var(--night); color:var(--primary); font:600 clamp(1rem,4vw,2rem)/1.5 var(--pixel)}
 .boot button {background:none; color:inherit; border:2px solid var(--primary); padding:12px; margin:12px; cursor:pointer}
-.boot.leave {animation:boot-out .18s ease-out both}
-@keyframes boot-out {to {opacity:0}}
 @media(min-width:1051px) {
   .welcome-content {padding-right:clamp(90px,11vw,168px)}
   .file-window .window-body {padding-right:clamp(64px,7vw,104px)}
@@ -377,7 +375,7 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
 }
 .shell-content {container-type:inline-size}
 .shell-easter {
-  width:min(100%,360px); margin:10px 0 14px; padding:12px 3px;
+  width:min(100%,360px); margin:10px auto 14px; padding:12px 3px;
   border-block:1px dashed #478979; color:var(--primary); text-align:center
 }
 .shell-easter pre {
@@ -412,9 +410,8 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
 .announcement-reveal .dataset-poster img {animation:poster-reveal 390ms steps(11,end) both}
 .announcement-reveal .dataset-poster::after {
   content:""; position:absolute; inset:0 0 auto; height:2px; background:var(--primary); pointer-events:none;
-  box-shadow:0 0 9px var(--primary); animation:poster-scan 390ms steps(11,end) both
+  animation:poster-scan 390ms steps(11,end) both
 }
-.announcement-reveal .dataset-announcement-copy {animation:announcement-copy 280ms 115ms ease-out both}
 @keyframes poster-reveal {
   from {clip-path:inset(0 0 100% 0)}
   to {clip-path:inset(0)}
@@ -424,19 +421,80 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
   92% {opacity:1}
   to {top:100%;opacity:0}
 }
-@keyframes announcement-copy {
-  from {transform:translateY(7px);opacity:0}
-  to {transform:translateY(0);opacity:1}
-}
 @media(prefers-reduced-motion:reduce) {
-  .announcement-reveal .dataset-poster img,.announcement-reveal .dataset-announcement-copy {animation:none}
+  .announcement-reveal .dataset-poster img {animation:none}
   .announcement-reveal .dataset-poster::after {display:none}
 }
+
+:where(.shortcut,.start-item)[href="#welcome"] .icon {color:#5bf9bb}
+:where(.shortcut,.start-item)[href="#readme"] .icon {color:#9ed5ff}
+:where(.shortcut,.start-item)[href="#release"] .icon {color:#ffb984}
+:where(.shortcut,.start-item)[href="#models"] .icon {color:#7edafc}
+:where(.shortcut,.start-item)[href="#announcement"] .icon {color:#f8b7db}
+:where(.shortcut,.start-item)[href="#data"] .icon {color:#7deabe}
+:where(.shortcut,.start-item)[href="#eval"] .icon {color:#ffe098}
+:where(.shortcut,.start-item)[href="#research"] .icon {color:#d1b3ff}
+:where(.shortcut,.start-item)[href="#press"] .icon {color:#ffaf91}
+:where(.shortcut,.start-item)[href="#training"] .icon {color:#b7e9a1}
+:where(.shortcut,.start-item)[href="https://huggingface.co/tabisai"] .icon {color:#ffda78}
+:where(.shortcut,.start-item)[href="https://t.me/tabisai"] .icon {color:#78ceff}
+:where(.shortcut,.start-item)[href="#terminal"] .icon {color:#a4f993}
+:where(.shortcut,.start-item)[href="#personalization"] .icon {color:#f0b5ff}
+:where(.shortcut,.start-item)[href="#games-folder"] .icon {color:#ffd579}
+.shortcut .icon,.start-item .icon {filter:drop-shadow(1px 1px 0 #161c24)}
+.shortcut {text-shadow:1px 1px #171827}
+.shortcut:hover,.shortcut:focus-visible {text-shadow:none}
+.shortcut.selected {text-shadow:none}
+.desktop-mode .shortcuts.grid-layout {
+  inset:0; width:auto; height:auto; max-width:none; display:block; pointer-events:none; z-index:0;
+  --tile-w:84px; --tile-h:86px
+}
+.desktop-mode .desktop {z-index:1}
+.desktop-mode .shortcuts.grid-layout .shortcut {
+  position:absolute; width:calc(var(--tile-w) - 4px); height:calc(var(--tile-h) - 4px);
+  touch-action:none; user-select:none; pointer-events:auto; left:var(--icon-x); top:var(--icon-y);
+  overflow-wrap:anywhere; z-index:1
+}
+.desktop-mode .shortcuts.grid-layout .shortcut.dragging {z-index:2;cursor:grabbing;outline:1px dashed var(--primary)}
+.desktop-mode .shortcuts.grid-layout.icons-hidden .shortcut {visibility:hidden;pointer-events:none}
+@media(max-width:540px) {.desktop-mode .shortcuts.grid-layout {--tile-w:70px;--tile-h:58px}}
+.desktop-context {
+  position:fixed; z-index:110; width:min(216px,calc(100vw - 8px)); max-height:calc(100dvh - 8px); overflow:auto;
+  padding:3px; border:2px solid var(--ink); background:var(--paper); box-shadow:3px 3px 0 #191322;
+}
+.desktop-context button {
+  display:flex; align-items:center; justify-content:space-between; gap:5px; width:100%;
+  min-height:28px; padding:4px 8px; border:1px solid transparent; background:var(--paper);
+  color:var(--ink); font:inherit; font-size:.78rem; cursor:pointer; text-align:left
+}
+.desktop-context button:is(:hover,:focus-visible) {background:var(--primary);outline-offset:-1px}
+.desktop-context button[data-desktop-action="personalize"] {border-top-color:var(--mid);margin-top:3px}
+.desktop-context button span {color:#454151;font-size:.73rem}
+.desktop-context button[aria-pressed="true"]::after {content:"✓"}
+body {background-color:var(--desktop-color,var(--night))}
+.wallpaper[data-theme]:not([data-theme="original"])::after {display:none}
+.wallpaper[data-theme="teal"],.wallpaper[data-theme="plain"],.wallpaper[data-theme="image"] {background:none}
+.wallpaper[data-theme="image"] {opacity:1;image-rendering:auto}
+.wallpaper-image {display:block;width:100%;height:100%;object-fit:cover}
+.personalization-window {grid-column:1/-1}
+.desktop-mode .personalization-window {--window-width:min(530px,calc(100% - 12px))}
+.wallpaper-picker {display:grid;grid-template-columns:repeat(auto-fit,minmax(93px,1fr));gap:7px;margin:12px 0}
+.wallpaper-picker button {padding:4px;border:2px solid var(--mid);background:var(--paper);color:var(--ink);font:inherit;font-size:.72rem;cursor:pointer}
+.wallpaper-picker button[aria-pressed="true"] {border-color:var(--primary);background:#d6faea}
+.wallpaper-picker button span {display:block;height:43px;margin-bottom:4px;background:var(--night)}
+.wallpaper-picker [data-wallpaper="original"] span {background:var(--weave) repeat 0 0/32px 16px,var(--night)}
+.wallpaper-picker [data-wallpaper="teal"] span {background:#075758}
+.wallpaper-picker [data-wallpaper="ice"] span {background:#0d324b}
+.wallpaper-picker [data-wallpaper="plain"] span {background:#272c35}
+.wallpaper-upload {display:grid;gap:5px;font-size:.8rem}
+.wallpaper-upload input {max-width:100%;font:inherit}
+.wallpaper-status {font-size:.77rem;margin-top:8px}
 </style>
 </head>
 <body>
 <a class="skip" href="#desktop">К содержанию</a>
 <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-wallpaper" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M1 2h14v12H1zm1 1v10h12V3zM11 4h2v2h-2zM3 11l3-4 3 3 2-2 2 3v1H3z"/></symbol>
   <symbol id="i-file" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1h7v1h1v1h1v1h1v11H3zm1 1v12h8V5H9V2zm6 1v1h1V3zM5 7h6v1H5zm0 2h6v1H5zm0 2h4v1H5z" fill-rule="evenodd"/></symbol>
   <symbol id="i-explorer-folder" viewBox="0 0 24 24"><path d="M2.5 6.5h8l2 3h8v10h-18z"/><path d="M2.5 10.5h19l-2 9h-17z"/></symbol>
   <symbol id="i-window" viewBox="0 0 16 16"><path fill="currentColor" d="M1 2h14v12H1zm1 4v7h12V6zm1-2v1h1V4zm2 0v1h1V4z" fill-rule="evenodd"/></symbol>
@@ -447,9 +505,9 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
   <symbol id="i-spark" viewBox="0 0 7 7"><path fill="currentColor" d="M3 0h1v2h1v1h2v1H5v1H4v2H3V5H2V4H0V3h2V2h1z"/></symbol>
   <symbol id="i-heart" viewBox="0 0 7 7"><path fill="currentColor" d="M1 0h2v1h1V0h2v1h1v3H6v1H5v1H4v1H3V6H2V5H1V4H0V1h1z"/></symbol>
 </svg>
-<div class="wallpaper" aria-hidden="true"></div>
+<div class="wallpaper" aria-hidden="true"><img class="wallpaper-image" alt="" hidden></div>
 <div class="boot" id="boot" hidden><button type="button">TABIS BIOS 1.1 · LOADING САХА ТЫЛА</button></div>
-<div class="workspace">
+<div class="workspace" tabindex="-1">
   <nav class="shortcuts" aria-label="Ярлыки рабочего стола">
     <a class="shortcut" href="#welcome" data-window-shortcut><svg class="icon" aria-hidden="true"><use href="#i-window"/></svg>Tabis AI</a>
     <a class="shortcut" href="#readme" data-window-shortcut><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Справка</a>
@@ -464,6 +522,7 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
     <a class="shortcut" href="https://huggingface.co/tabisai" ><svg class="icon" aria-hidden="true"><use href="#i-hf"/></svg>Hugging Face</a>
     <a class="shortcut" href="https://t.me/tabisai" ><svg class="icon" aria-hidden="true"><use href="#i-telegram"/></svg>Telegram</a>
       <a class="shortcut" href="#terminal" data-window-shortcut><svg class="icon" aria-hidden="true"><use href="#i-window"/></svg>Терминал</a>
+    <a class="shortcut" href="#personalization" data-window-shortcut><svg class="icon" aria-hidden="true"><use href="#i-wallpaper"/></svg>Персонализация</a>
     <a class="shortcut" id="games-shortcut" href="#games-folder" data-window-shortcut hidden><svg class="icon explorer-folder" aria-hidden="true"><use href="#i-explorer-folder"/></svg>Games</a>
   </nav>
 <main id="desktop" class="desktop" tabindex="-1">
@@ -698,7 +757,29 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
       <div class="explorer-status" aria-live="polite"></div>
     </div>
   </section>
+  <section id="personalization" class="window personalization-window" aria-labelledby="wallpaper-heading">
+    <div class="titlebar"><span class="window-name"><svg class="icon" aria-hidden="true"><use href="#i-wallpaper"/></svg>Персонализация</span><button hidden class="control" type="button" data-window-toggle aria-expanded="true" aria-controls="personalization-content" aria-label="Свернуть персонализацию">−</button></div>
+    <div class="window-body" id="personalization-content">
+      <h2 id="wallpaper-heading">Обои рабочего стола</h2>
+      <div class="wallpaper-picker" aria-label="Доступные обои">
+        <button type="button" data-wallpaper="original" aria-pressed="true"><span></span>Узор Tabis</button>
+        <button type="button" data-wallpaper="teal" aria-pressed="false"><span></span>Бирюзовый</button>
+        <button type="button" data-wallpaper="ice" aria-pressed="false"><span></span>Полярная ночь</button>
+        <button type="button" data-wallpaper="plain" aria-pressed="false"><span></span>Графит</button>
+      </div>
+      <label class="wallpaper-upload">Своё изображение <input type="file" id="wallpaper-upload" accept="image/png,image/jpeg,image/webp,image/gif,image/avif"></label>
+      <p class="wallpaper-status" role="status"></p>
+    </div>
+  </section>
 </main>
+</div>
+<div class="desktop-context" id="desktop-context" role="group" aria-label="Действия рабочего стола" hidden>
+  <button type="button" data-desktop-action="open" hidden>Открыть <span>Enter</span></button>
+  <button type="button" data-desktop-action="refresh">Обновить <span>F5</span></button>
+  <button type="button" data-desktop-action="arrange">Упорядочить значки</button>
+  <button type="button" data-desktop-action="icons" aria-pressed="true">Показывать значки</button>
+  <button type="button" data-desktop-action="minimize">Свернуть все окна</button>
+  <button type="button" data-desktop-action="personalize">Персонализация</button>
 </div>
 <footer class="taskbar">
  <nav class="start-menu" id="start-menu" aria-label="Меню «Пуск»" hidden>
@@ -929,6 +1010,219 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
   for (const win of windows) layoutObserver.observe(win);
   window.addEventListener('resize',fitDesktop);
   const shortcuts = document.querySelector('.shortcuts');
+  const workspace = document.querySelector('.workspace');
+  const context = document.querySelector('#desktop-context');
+  const personalization = document.querySelector('#personalization');
+  const paperButtons = [...personalization.querySelectorAll('[data-wallpaper]')];
+  const wallpaperLayer = document.querySelector('.wallpaper');
+  const wallpaperImage = document.querySelector('.wallpaper-image');
+  const wallpaperInput = document.querySelector('#wallpaper-upload');
+  const wallpaperStatus = document.querySelector('.wallpaper-status');
+  const wallpaperColors = {original:'',teal:'#075758',ice:'#0d324b',plain:'#272c35',image:'#121820'};
+  const storage = {
+    read(key) {try {return localStorage.getItem('tabis-desktop-'+key);} catch {return null;}},
+    write(key,value) {try {localStorage.setItem('tabis-desktop-'+key,value);return true;} catch {return false;}}
+  };
+  let savedIcons;
+  try {savedIcons = JSON.parse(storage.read('icons')) ?? {};} catch {savedIcons = {};}
+  const preferred = new Map(Object.entries(savedIcons));
+  const places = new Map();
+  let grid;
+  let iconDrag = null;
+  let suppressClick = null;
+  let contextShortcut = null;
+  let contextReturn = workspace;
+  const tileMargin = 10;
+  const iconKey = icon => icon.getAttribute('href');
+  const cellKey = ({col,row}) => col+':'+row;
+  const validCell = cell => cell && Number.isInteger(cell.col) && Number.isInteger(cell.row)
+    && cell.col >= 0 && cell.col < grid.cols && cell.row >= 0 && cell.row < grid.rows;
+  function paintIcon(icon,x,y) {
+    icon.style.setProperty('--icon-x',x+'px');
+    icon.style.setProperty('--icon-y',y+'px');
+  }
+  function layoutIcons() {
+    const css = getComputedStyle(shortcuts);
+    const w = parseFloat(css.getPropertyValue('--tile-w'));
+    const h = parseFloat(css.getPropertyValue('--tile-h'));
+    grid = {
+      w,h,
+      cols:Math.max(1,Math.floor((shortcuts.clientWidth-2*tileMargin+4)/w)),
+      rows:Math.max(1,Math.floor((shortcuts.clientHeight-2*tileMargin+4)/h))
+    };
+    const icons = [...shortcuts.querySelectorAll('.shortcut:not([hidden])')];
+    const slots = new Set();
+    places.clear();
+    for (const icon of icons) {
+      const cell = preferred.get(iconKey(icon));
+      if (!validCell(cell) || slots.has(cellKey(cell))) continue;
+      slots.add(cellKey(cell));
+      places.set(icon,cell);
+    }
+    let index = 0;
+    const nextCell = () => ({col:Math.floor(index/grid.rows),row:index++%grid.rows});
+    for (const icon of icons) {
+      if (!places.has(icon)) {
+        let cell = nextCell();
+        while (slots.has(cellKey(cell))) cell = nextCell();
+        slots.add(cellKey(cell));
+        places.set(icon,cell);
+      }
+      const {col,row} = places.get(icon);
+      paintIcon(icon,tileMargin+col*w,tileMargin+row*h);
+    }
+  }
+  function selectShortcut(icon) {
+    shortcuts.querySelector('.selected')?.classList.remove('selected');
+    icon?.classList.add('selected');
+  }
+  shortcuts.classList.add('grid-layout');
+  function setIconVisibility(show) {
+    shortcuts.classList.toggle('icons-hidden',!show);
+    context.querySelector('[data-desktop-action="icons"]').setAttribute('aria-pressed',String(show));
+    if (!show) selectShortcut(null);
+  }
+  setIconVisibility(storage.read('visibility') !== 'hidden');
+  layoutIcons();
+  new ResizeObserver(layoutIcons).observe(shortcuts);
+  new MutationObserver(layoutIcons).observe(shortcuts,{subtree:true,attributes:true,attributeFilter:['hidden']});
+  shortcuts.addEventListener('dragstart',event => event.preventDefault());
+  shortcuts.addEventListener('pointerdown',event => {
+    suppressClick = null;
+    const icon = event.target.closest('.shortcut');
+    if (event.button !== 0 || !event.isPrimary || !places.has(icon)) return;
+    const origin = places.get(icon);
+    iconDrag = {icon,origin,id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};
+  });
+  shortcuts.addEventListener('pointermove',event => {
+    const drag = iconDrag;
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx = event.clientX-drag.x, dy = event.clientY-drag.y;
+    if (!drag.moved && Math.hypot(dx,dy) < 6) return;
+    if (!drag.moved) {
+      drag.moved = true;
+      selectShortcut(drag.icon);
+      drag.icon.classList.add('dragging');
+      drag.icon.setPointerCapture(event.pointerId);
+    }
+    drag.left = Math.max(0,Math.min(shortcuts.clientWidth-drag.icon.offsetWidth,tileMargin+drag.origin.col*grid.w+dx));
+    drag.top = Math.max(0,Math.min(shortcuts.clientHeight-drag.icon.offsetHeight,tileMargin+drag.origin.row*grid.h+dy));
+    paintIcon(drag.icon,drag.left,drag.top);
+  });
+  function dropIcon(event) {
+    const drag = iconDrag;
+    if (!drag || drag.id !== event.pointerId) return;
+    iconDrag = null;
+    if (!drag.moved) return;
+    drag.icon.classList.remove('dragging');
+    suppressClick = drag.icon;
+    if (event.type === 'pointerup') {
+      const destination = {
+        col:Math.max(0,Math.min(grid.cols-1,Math.round((drag.left-tileMargin)/grid.w))),
+        row:Math.max(0,Math.min(grid.rows-1,Math.round((drag.top-tileMargin)/grid.h)))
+      };
+      const occupied = [...places.keys()].find(icon => icon !== drag.icon && cellKey(places.get(icon)) === cellKey(destination));
+      if (occupied) preferred.set(iconKey(occupied),drag.origin);
+      preferred.set(iconKey(drag.icon),destination);
+      storage.write('icons',JSON.stringify(Object.fromEntries(preferred)));
+    }
+    layoutIcons();
+  }
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) window.addEventListener(type,dropIcon);
+  function closeContext(restore = false) {
+    context.hidden = true;
+    if (restore) contextReturn.focus({preventScroll:true});
+  }
+  workspace.addEventListener('contextmenu',event => {
+    if (event.target.closest('.window')) return;
+    event.preventDefault();
+    closeStartMenu();
+    contextShortcut = event.target.closest('.shortcut');
+    contextReturn = contextShortcut ?? workspace;
+    selectShortcut(contextShortcut);
+    const open = context.querySelector('[data-desktop-action="open"]');
+    open.hidden = !contextShortcut;
+    context.hidden = false;
+    const box = contextShortcut?.getBoundingClientRect();
+    const x = event.clientX || box?.right || 10, y = event.clientY || box?.top || 10;
+    context.style.left = Math.max(4,Math.min(x,innerWidth-context.offsetWidth-5))+'px';
+    context.style.top = Math.max(4,Math.min(y,innerHeight-context.offsetHeight-5))+'px';
+    context.querySelector('button:not([hidden])').focus({preventScroll:true});
+  });
+  context.addEventListener('keydown',event => {
+    if (event.key === 'Escape') {event.preventDefault();closeContext(true);return;}
+    if (!['ArrowDown','ArrowUp'].includes(event.key)) return;
+    event.preventDefault();
+    const options = [...context.querySelectorAll('button:not([hidden])')];
+    const index = options.indexOf(document.activeElement);
+    const direction = event.key === 'ArrowDown' ? 1 : -1;
+    options[(index+direction+options.length)%options.length].focus();
+  });
+  document.addEventListener('pointerdown',event => {
+    if (!context.hidden && !context.contains(event.target)) closeContext();
+  });
+  document.addEventListener('focusin',event => {
+    if (!context.hidden && !context.contains(event.target)) closeContext();
+  });
+  window.addEventListener('resize',()=>closeContext());
+  context.addEventListener('click',event => {
+    const action = event.target.closest('[data-desktop-action]')?.dataset.desktopAction;
+    if (!action) return;
+    const source = contextShortcut;
+    closeContext(true);
+    switch (action) {
+      case 'open': if (source) openShortcut(source); break;
+      case 'refresh': location.reload(); break;
+      case 'arrange':
+        preferred.clear(); storage.write('icons','{}'); layoutIcons(); break;
+      case 'icons': {
+        const show = shortcuts.classList.contains('icons-hidden');
+        setIconVisibility(show);
+        storage.write('visibility',show ? 'visible' : 'hidden');
+        workspace.focus({preventScroll:true});
+        break;
+      }
+      case 'minimize':
+        windows.filter(win => !win.hidden).forEach(win => hideWindow(win,'minimized'));
+        workspace.focus({preventScroll:true});
+        break;
+      case 'personalize': showWindow(personalization,true); break;
+    }
+  });
+  function setWallpaper(theme,image = '') {
+    document.body.style.setProperty('--desktop-color',wallpaperColors[theme] || 'var(--night)');
+    wallpaperLayer.dataset.theme = theme;
+    wallpaperImage.hidden = theme !== 'image';
+    if (image) wallpaperImage.src = image;
+    else wallpaperImage.removeAttribute('src');
+    for (const button of paperButtons) button.setAttribute('aria-pressed',String(button.dataset.wallpaper === theme));
+  }
+  const storedWallpaper = storage.read('wallpaper');
+  if (Object.hasOwn(wallpaperColors,storedWallpaper) && storedWallpaper !== 'image') setWallpaper(storedWallpaper);
+  else if (/^data:image\/(?:png|jpeg|webp|gif|avif);base64,/.test(storedWallpaper ?? '')) setWallpaper('image',storedWallpaper);
+  else setWallpaper('original');
+  for (const button of paperButtons) button.addEventListener('click',() => {
+    setWallpaper(button.dataset.wallpaper);
+    storage.write('wallpaper',button.dataset.wallpaper);
+    wallpaperStatus.textContent = '';
+  });
+  wallpaperInput.addEventListener('change',() => {
+    const file = wallpaperInput.files[0];
+    if (!file) return;
+    if (!/^image\/(?:png|jpeg|webp|gif|avif)$/.test(file.type) || file.size > 2*1024*1024) {
+      wallpaperStatus.textContent = 'Выбери PNG, JPEG, WebP, GIF или AVIF размером до 2 МБ.';
+      wallpaperInput.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.addEventListener('load',() => {
+      if (wallpaperInput.files[0] !== file) return;
+      setWallpaper('image',reader.result);
+      wallpaperStatus.textContent = storage.write('wallpaper',reader.result) ? 'Обои сохранены в этом браузере.' : 'Обои установлены до перезагрузки.';
+    });
+    reader.addEventListener('error',()=>{wallpaperStatus.textContent = 'Не удалось прочитать изображение.';});
+    reader.readAsDataURL(file);
+  });
   const coarsePointer = matchMedia('(hover: none) and (pointer: coarse)');
   const startButton = document.querySelector('.taskbar .start');
   const startMenu = document.querySelector('#start-menu');
@@ -950,14 +1244,15 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
     const link = event.target.closest('a.shortcut');
     if (!link || link.hidden) return;
     event.preventDefault();
-    shortcuts.querySelector('.selected')?.classList.remove('selected');
-    link.classList.add('selected');
+    if (link === suppressClick) {suppressClick = null;return;}
+    selectShortcut(link);
     if (event.detail === 0 || event.pointerType === 'touch' || coarsePointer.matches) openShortcut(link);
   });
   shortcuts.addEventListener('dblclick',event => {
     const link = event.target.closest('a.shortcut');
-    if (!link || link.hidden || coarsePointer.matches) return;
+    if (!link || link.hidden || coarsePointer.matches || link === suppressClick) return;
     event.preventDefault();
+    selectShortcut(null);
     openShortcut(link);
   });
 
@@ -1050,8 +1345,7 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
   } catch {showBoot = false;}
   if (showBoot) {
     const dismiss = () => {
-      if (boot.hidden || boot.classList.contains('leave')) return;
-      boot.classList.add('leave'); setTimeout(() => {boot.hidden = true;},180);
+      boot.hidden = true;
     };
     boot.hidden = false;
     boot.addEventListener('click',dismiss);
@@ -1059,7 +1353,7 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
     setTimeout(dismiss,995);
   }
 </script>
-<script src="/terminal.js?v=skull-1" defer></script>
+<script src="/terminal.js?v=skull-2" defer></script>
 </body>
 </html>
 

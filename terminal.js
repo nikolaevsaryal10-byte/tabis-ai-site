@@ -33,16 +33,27 @@
     ['Counter-Strike 1.6','2003','https://csjs.live/','action','Half-Life Counter-Strike.svg'],
     ['Half-Life 2','2004','https://hl2.slqnt.dev/','action','Half-Life 2 Logo.svg','Нужны файлы оригинала']
   ];
-  const cranium = "               .-\"\"\"\"\"\"\"\"-.\n            .-'            '-.\n          .'                  '.\n         /                      \\\n        /                        \\\n       |    .------.  .------.    |\n       |   /########\\/########\\   |\n       |   \\########/\\########/   |\n        \\    '----' /\\ '----'    /\n         '._       /__\\       _.'\n            \\__   ______   __/\n               \\_||||||||_/\n";
-  const jaws = [
-    "               / |||||||| \\\n               \\__________/\n                '--------'",
-    "              |            |\n               / |||||||| \\\n               \\__________/\n                '--------'",
-    "              |            |\n              |            |\n               / |||||||| \\\n               \\__________/\n                '--------'"
+  const skullTop = [
+    ".-\"\"\"\"\"\"\"\"-.",
+    ".-'            '-.",
+    ".'                  '.",
+    "/                      \\",
+    "/                        \\",
+    "|   .-------.  .-------.   |",
+    "|  /#########\\/#########\\  |",
+    "|  \\#########/\\#########/  |",
+    "\\   '-----' /\\ '-----'   /",
+    "'._       /__\\       _.'",
+    "\\__    ______    __/",
+    "\\___||||||||___/"
   ];
+  const jaw = ["/ |||||||| \\","\\__________/","'--------'"];
+  const centered = line => line.padStart(line.length + Math.floor((35-line.length)/2));
   const jawClicks = [0,1,2,1,0,0,0,1,2,0,0,1,0,0,0,1,2,1,0,0];
   let jawTimer = 0;
   function showJaw(position) {
-    skeleton.textContent = cranium + jaws[position] + '\n'.repeat(2-position) + ' ';
+    const gap = Array(position).fill('|            |');
+    skeleton.textContent = [...skullTop,...gap,...jaw].map(centered).join('\n') + '\n'.repeat(2-position) + ' ';
   }
   function stopLarp() {
     clearInterval(jawTimer);
