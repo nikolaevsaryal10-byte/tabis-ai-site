@@ -270,16 +270,18 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
 .game-mark img {position:relative;max-width:100%;max-height:58px;object-fit:contain;background:var(--paper);padding:3px}
 .game-fallback {font:600 1rem var(--pixel)}
 
-.dataset-announcement {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:16px;padding:12px;border:2px solid var(--ink);background:var(--paper);margin-bottom:20px}
+.dataset-announcement {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;padding:12px;border:2px solid var(--ink);background:var(--paper);margin-bottom:20px}
 .dataset-poster {align-self:start;display:block}
 .dataset-poster img {display:block;width:100%;height:auto}
 .dataset-announcement-copy {min-width:0}
 .dataset-announcement-copy h2 {font-size:clamp(1rem,2.2vw,1.45rem);margin:8px 0}
 .dataset-announcement-copy p {margin-bottom:9px}
 .announcement-window {grid-column:1/-1}
+.desktop-mode .announcement-window {--window-width:min(820px,calc(100% - 24px))}
+@media(max-width:540px) {.desktop-mode .announcement-window {width:calc(100% - 12px)}}
 .announcement-window .window-body {container-type:inline-size}
 .dataset-announcement-copy .badge {display:inline-block;width:fit-content;max-width:100%;height:auto;padding:5px 8px;line-height:1.35;overflow-wrap:anywhere;text-align:left}
-@container(max-width:435px) {.dataset-announcement {grid-template-columns:1fr}.dataset-poster {width:min(100%,240px);justify-self:center}}
+@container(max-width:435px) {.dataset-announcement {grid-template-columns:1fr}.dataset-poster {width:min(100%,360px);justify-self:center}}
 </style>
 </head>
 <body>
