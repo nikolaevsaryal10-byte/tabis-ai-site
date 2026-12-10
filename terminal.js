@@ -33,26 +33,30 @@
     ['Counter-Strike 1.6','2003','https://csjs.live/','action','Half-Life Counter-Strike.svg'],
     ['Half-Life 2','2004','https://hl2.slqnt.dev/','action','Half-Life 2 Logo.svg','Нужны файлы оригинала']
   ];
-  const skeletonFrames = [
-    "         .-----.\n        /       \\\n       |  o   o  |\n       |    ^    |\n        \\  ===  /\n         '-----'\n    _     _| |_     _\n   (_)---/ |=| \\---(_)\n         \\ |=| /\n          \\|_|/\n         .-'-'-.\n         |     |\n         \\     /\n         _\\   /_\n        (__| |__)",
-    "         .-----.\n        /       \\\n       |  -   o  |\n       |    ^    |\n        \\  ===  /\n    _    '-----'\n   (_)    _| |_\n     \\---/ |=| \\---.\n         \\ |=| /   \\_\n          \\|_|/    (_)\n         .-'-'-.\n        /      |\n       /      _/\n      /_     /\n     (__)   /__)",
-    "         .-----.\n        /       \\\n       |  o   -  |\n       |    ^    |\n        \\  ===  /\n         '-----'    _\n          _| |_    (_)\n      ,--/ |=| \\---/\n    _/   \\ |=| /\n   (_)    \\|_|/\n         .-'-'-.\n         |      \\\n         \\_      \\\n           \\     _\\\n          (__\\  (__)"
+  const cranium = "               .-\"\"\"\"\"\"\"\"-.\n            .-'            '-.\n          .'                  '.\n         /                      \\\n        /                        \\\n       |    .------.  .------.    |\n       |   /########\\/########\\   |\n       |   \\########/\\########/   |\n        \\    '----' /\\ '----'    /\n         '._       /__\\       _.'\n            \\__   ______   __/\n               \\_||||||||_/\n";
+  const jaws = [
+    "               / |||||||| \\\n               \\__________/\n                '--------'",
+    "              |            |\n               / |||||||| \\\n               \\__________/\n                '--------'",
+    "              |            |\n              |            |\n               / |||||||| \\\n               \\__________/\n                '--------'"
   ];
-  let skeletonTimer = 0;
+  const jawClicks = [0,1,2,1,0,0,0,1,2,0,0,1,0,0,0,1,2,1,0,0];
+  let jawTimer = 0;
+  function showJaw(position) {
+    skeleton.textContent = cranium + jaws[position] + '\n'.repeat(2-position) + ' ';
+  }
   function stopLarp() {
-    clearInterval(skeletonTimer);
+    clearInterval(jawTimer);
     easter.hidden = true;
   }
   function showLarp() {
     easter.hidden = false;
-    skeleton.textContent = skeletonFrames[0];
+    showJaw(0);
     if (reducedMotion.matches) return;
-    let step = 0;
-    skeletonTimer = setInterval(() => {
-      const poses = [0,1,1,0,2,2];
-      skeleton.textContent = skeletonFrames[poses[++step % poses.length]];
-      if (step === poses.length * 3) clearInterval(skeletonTimer);
-    },125);
+    let frame = 0;
+    jawTimer = setInterval(() => {
+      showJaw(jawClicks[++frame]);
+      if (frame === jawClicks.length-1) clearInterval(jawTimer);
+    },95);
   }
   function selectGame(link) {
     gameGrid.querySelector('.selected')?.classList.remove('selected');
