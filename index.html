@@ -497,13 +497,12 @@ body {background-color:var(--desktop-color,var(--night))}
 .browser-toolbar {display:flex;flex-wrap:wrap;gap:4px;padding:5px;border-bottom:1px solid #87887b;background:#e2e0d5;font-size:.74rem;align-items:center}
 .browser-nav {display:flex;gap:3px}
 .browser-nav button {min-width:28px}
-.browser-toolbar button,.browser-external {
+.browser-toolbar button {
   min-height:30px;padding:3px 7px;border:1px solid #77786a;border-top-color:white;border-left-color:white;
   background:var(--paper);color:var(--ink);font:inherit;text-decoration:none;cursor:pointer
 }
 .browser-toolbar button:disabled {opacity:.55;cursor:default}
-.browser-toolbar button:hover:not(:disabled),.browser-external:hover {background:#d6faea}
-.browser-external {display:inline-flex;align-items:center}
+.browser-toolbar button:hover:not(:disabled) {background:#d6faea}
 #browser-address {flex:1 1 11rem;min-width:5rem;min-height:30px;padding:3px 6px;border:1px solid #77786a;background:#fcfbf5;color:var(--ink);font:inherit}
 .browser-surface {flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);background:#fffefa}
 .browser-message {overflow:auto;padding:20px;align-self:start;max-height:100%}
@@ -810,13 +809,12 @@ body {background-color:var(--desktop-color,var(--night))}
         </div>
         <input id="browser-address" aria-label="Адрес или поисковый запрос" placeholder="Адрес сайта или запрос" autocomplete="off" autocapitalize="off" spellcheck="false">
         <button type="submit">Перейти</button>
-        <a class="browser-external" target="_blank" rel="noopener noreferrer" hidden>Во вкладке ↗</a>
       </form>
       <div class="browser-surface">
         <div class="browser-message">
           <h2>Браузер Tabis</h2>
           <p>Введи адрес сайта здесь или открой игру из папки Games.</p>
-          <a class="command" href="https://www.google.com/" target="_blank" rel="noopener noreferrer">Google Поиск ↗</a>
+          <button type="button" class="command" data-browser-search="">Поиск в интернете · Marginalia</button>
         </div>
         <iframe class="browser-frame" title="Встроенная веб-страница" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock" allow="fullscreen; gamepad; autoplay" allowfullscreen referrerpolicy="no-referrer" hidden></iframe>
       </div>
@@ -1374,27 +1372,28 @@ body {background-color:var(--desktop-color,var(--night))}
   const browserWindow = document.querySelector('#browser');
   const browserForm = browserWindow.querySelector('.browser-toolbar');
   const browserAddress = browserForm.querySelector('input');
-  const browserExternal = browserForm.querySelector('.browser-external');
   const browserFrame = browserWindow.querySelector('.browser-frame');
   const browserMessage = browserWindow.querySelector('.browser-message');
   const browserStatus = browserWindow.querySelector('.browser-status');
   const browserStart = browserMessage.innerHTML;
   let addresses = [null];
   let addressIndex = 0;
+  const quakeDemo = 'https://steamweb.online/play/quake2/?embed=1&lang=en';
+  function searchAddress(query = '') {
+    const url = new URL(query ? 'https://marginalia-search.com/search' : 'https://marginalia-search.com/');
+    if (query) url.searchParams.set('query',query);
+    return url;
+  }
   function toWebAddress(text) {
     const value = text.trim();
     if (!value) return null;
-    const search = () => {
-      const url = new URL('https://www.google.com/search');
-      url.searchParams.set('q',value);
-      return url;
-    };
     const explicit = /^[a-z][a-z\d+.-]*:/i.test(value) && !/^[^\s/:]+\.\w+:\d/.test(value);
-    if (!explicit && (/\s/.test(value) || !value.split(/[/?#]/,1)[0].includes('.'))) return search();
+    if (!explicit && (/\s/.test(value) || !value.split(/[/?#]/,1)[0].includes('.'))) return searchAddress(value);
     const url = new URL(explicit ? value : 'https://' + value);
     if (!['https:','http:'].includes(url.protocol) || url.username || url.password) {
       throw new Error('Введи обычный адрес HTTP или HTTPS.');
     }
+    if (url.hostname === 'q2.pieter.com' && url.pathname === '/') return new URL(quakeDemo);
     return url;
   }
   function showBrowserMessage(title, text) {
@@ -1409,7 +1408,6 @@ body {background-color:var(--desktop-color,var(--night))}
   function showBrowserPage() {
     const url = addresses[addressIndex];
     browserAddress.value = url?.href ?? '';
-    browserExternal.hidden = !url;
     browserStatus.hidden = true;
     browserForm.querySelector('[data-browser-action="back"]').disabled = addressIndex === 0;
     browserForm.querySelector('[data-browser-action="forward"]').disabled = addressIndex === addresses.length-1;
@@ -1417,29 +1415,32 @@ body {background-color:var(--desktop-color,var(--night))}
     if (!url) {
       browserFrame.hidden = true;
       browserFrame.removeAttribute('src');
-      browserExternal.removeAttribute('href');
       browserMessage.innerHTML = browserStart;
       browserMessage.hidden = false;
       return;
     }
-    browserExternal.href = url.href;
     const google = /^(?:(?:www|accounts)\.)?google\.(?:com|[a-z]{2}|com\.[a-z]{2}|co\.[a-z]{2})$/i.test(url.hostname);
     if (google || url.protocol === 'http:' || url.origin === location.origin) {
       browserFrame.hidden = true;
       browserFrame.removeAttribute('src');
-      const message = google ? ['Открыть Google', 'Google Поиск открывается в обычной вкладке браузера.']
-        : url.protocol === 'http:' ? ['Адрес без HTTPS', 'Этот адрес можно открыть в обычной вкладке браузера.']
-        : ['Открыть сайт Tabis', 'Открой эту страницу в отдельной вкладке браузера.'];
+      const message = google ? ['Google Поиск', 'Страница Google недоступна во встроенном окне. Здесь можно искать через Marginalia.']
+        : url.protocol === 'http:' ? ['Адрес без HTTPS', 'Встроенное окно загружает сайты по HTTPS.']
+        : ['Сайт Tabis уже открыт', 'Разделы сайта доступны на рабочем столе.'];
       showBrowserMessage(...message);
-      const button = browserExternal.cloneNode(true);
-      button.className = 'command primary';
-      browserMessage.append(button);
+      if (google) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'command';
+        button.dataset.browserSearch = url.searchParams.get('q') ?? '';
+        button.textContent = 'Искать через Marginalia';
+        browserMessage.append(button);
+      }
       return;
     }
     browserMessage.hidden = true;
     browserFrame.hidden = false;
     browserFrame.src = url.href;
-    browserStatus.textContent = 'Если сайт запрещает встраивание, воспользуйся кнопкой «Во вкладке».';
+    browserStatus.textContent = url.href === quakeDemo ? 'Quake II · демоверсия SteamWeb' : 'Если сайт запрещает встраивание, вернись стрелкой ←.';
     browserStatus.hidden = false;
   }
   function visitBrowserAddress(url) {
@@ -1456,6 +1457,10 @@ body {background-color:var(--desktop-color,var(--night))}
     addressIndex = 0;
     showBrowserPage();
   }
+  browserMessage.addEventListener('click',event => {
+    const search = event.target.closest('[data-browser-search]');
+    if (search) visitBrowserAddress(searchAddress(search.dataset.browserSearch));
+  });
   browserForm.addEventListener('submit',event => {
     event.preventDefault();
     try {
@@ -1522,7 +1527,7 @@ body {background-color:var(--desktop-color,var(--night))}
     setTimeout(dismiss,995);
   }
 </script>
-<script src="/terminal.js?v=browser-1" defer></script>
+<script src="/terminal.js?v=browser-2" defer></script>
 </body>
 </html>
 

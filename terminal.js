@@ -23,7 +23,7 @@
     ['DOOM','1993','https://silentspacemarine.com/','action','Doom logo.png'],
     ['Quake','1996','https://www.netquake.io/','action','Quake Q logo.png'],
     ['Diablo','1997','https://d07riv.github.io/diabloweb/','adventure','Diablo (Computerspiel) Logo.svg','Демо без файлов оригинала'],
-    ['Quake II','1997','https://q2.pieter.com/','action'],
+    ['Quake II','1997','https://steamweb.online/play/quake2/?embed=1&lang=en','action','','Демоверсия SteamWeb'],
     ['Quake III Arena','1999','https://q3js.com/','action'],
     ['Red Alert 2','2000','https://chronodivide.com/','strategy','','Нужны файлы оригинала'],
     ['NZ: Portable','Фанатская игра','https://nzp.gay/','action'],
@@ -99,10 +99,8 @@
     for (const choice of viewButtons) choice.setAttribute('aria-pressed',String(choice === button));
   });
   function openGame(event,link) {
-    const open = new CustomEvent('tabis:browser-open',{detail:link.href,cancelable:true});
-    const unhandled = window.dispatchEvent(open);
-    if (!unhandled) event.preventDefault();
-    else if (event.type === 'dblclick') window.open(link.href,'_blank','noopener,noreferrer');
+    event.preventDefault();
+    window.dispatchEvent(new CustomEvent('tabis:browser-open',{detail:link.href,cancelable:true}));
   }
   gameGrid.addEventListener('click',event => {
     const link = event.target.closest('.game-entry');
@@ -115,6 +113,10 @@
     const link = event.target.closest('.game-entry');
     if (link && !coarsePointer.matches) openGame(event,link);
   });
+  gameGrid.addEventListener('auxclick',event => {
+    const link = event.target.closest('.game-entry');
+    if (link && event.button === 1) openGame(event,link);
+  });
   function revealGames() {
     showLarp();
     if (!folder.hidden) return 'Папка Games уже на рабочем столе.';
@@ -122,8 +124,6 @@
       const link = document.createElement('a');
       link.className = 'game-entry';
       link.href = url;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
       link.dataset.genre = genre;
       link.dataset.description = [name,year,note].filter(Boolean).join(' · ');
       link.title = link.dataset.description;
