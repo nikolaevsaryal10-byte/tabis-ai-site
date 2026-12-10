@@ -269,6 +269,15 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
 .game-mark > * {grid-area:1/1}
 .game-mark img {position:relative;max-width:100%;max-height:58px;object-fit:contain;background:var(--paper);padding:3px}
 .game-fallback {font:600 1rem var(--pixel)}
+
+.dataset-announcement {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:16px;padding:12px;border:2px solid var(--ink);background:var(--paper);margin-bottom:20px}
+.dataset-poster {align-self:start;display:block}
+.dataset-poster img {display:block;width:100%;height:auto}
+.dataset-announcement-copy {min-width:0}
+.dataset-announcement-copy h2 {font-size:clamp(1rem,2.2vw,1.45rem);margin:8px 0}
+.dataset-announcement-copy p {margin-bottom:9px}
+.dataset-announcement-copy .badge {display:inline-block}
+@media(max-width:620px) {.dataset-announcement {grid-template-columns:1fr}.dataset-poster {width:min(100%,240px);justify-self:center}}
 </style>
 </head>
 <body>
@@ -311,7 +320,7 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
         <h1 id="welcome-heading">Tabis AI</h1>
         <p class="hero-note">Языковые модели для саха тыла</p>
         <p class="intro">Адаптируем компактные модели к якутскому языку и публикуем GGUF для локального запуска, наборы данных и результаты экспериментов.</p>
-        <div class="actions"><a href="#models" class="command primary">Открыть модели</a><a href="#data" class="command">Посмотреть данные</a><a href="#training" class="command">Как обучали</a></div>
+        <div class="actions"><a href="#models" class="command primary">Открыть модели</a><a href="#data" class="command">Анонс датасета</a><a href="#training" class="command">Как обучали</a></div>
       </div>
       <div class="ornament" aria-hidden="true"></div>
       <div class="status"><span>Языки: саха / русский</span><span>Статус: эксперимент</span></div>
@@ -368,6 +377,19 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
     <div class="titlebar live"><span class="window-name"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>sakha-dialogues.jsonl</span><div class="controls"><button hidden class="control" type="button" data-window-toggle aria-expanded="true" aria-controls="data-content" aria-label="Свернуть окно датасета">−</button></div></div>
     <div id="data-content">
       <div class="window-body">
+        <article class="dataset-announcement" aria-labelledby="tool-calling-heading">
+          <a class="dataset-poster" href="/assets/tabis-tool-calling-announcement.webp" target="_blank" rel="noopener" aria-label="Открыть постер анонса в полном размере">
+            <img src="/assets/tabis-tool-calling-announcement.webp" width="1536" height="2048" loading="lazy" decoding="async" alt="Постер Tabis Labs о датасете из 2 200 диалогов на якутском языке">
+          </a>
+          <div class="dataset-announcement-copy">
+            <p class="badge">Анонс · Готовится к публикации</p>
+            <h2 id="tool-calling-heading">2 200 диалогов с вызовами инструментов на саха</h2>
+            <p>Tabis Labs готовит открытый датасет для дообучения языковых моделей (SFT). Диалоги с вызовами внешних инструментов (Tool Calling) помогут обучать модели выполнять пользовательские задачи на якутском языке.</p>
+            <p>Предыдущий набор из 7 500 диалогов был посвящён общению на саха. В новом наборе мы сосредоточились на работе с инструментами.</p>
+            <p><strong>Планы публикации.</strong> Открытый доступ на Hugging Face и лицензия Apache 2.0. Полная проверка качества ещё не завершена, поэтому примеры могут содержать ошибки.</p>
+            <a class="command" href="https://huggingface.co/tabisai">Tabis Labs на Hugging Face</a>
+          </div>
+        </article>
         <div class="file-header"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><div><h2 id="data-heading">Файл диалогов</h2><span class="file-kind">TABIS SAKHA DIALOGUES · JSONL</span></div></div>
         <p class="file-stat" aria-label="7 500"><span aria-hidden="true" class="digit"><span class="prior">0</span><span class="actual">7</span></span><span aria-hidden="true" class="digit"><span class="prior">2</span><span class="actual">5</span></span><span aria-hidden="true" class="digit"><span class="prior">8</span><span class="actual">0</span></span><span aria-hidden="true" class="digit"><span class="prior">3</span><span class="actual">0</span></span></p>
         <p>Синтетические бытовые диалоги на саха с русскими исходными репликами. Сохранены роли участников. Не все примеры подтверждены носителями.</p>
