@@ -98,17 +98,22 @@
     filesPane.dataset.view = button.dataset.gameView;
     for (const choice of viewButtons) choice.setAttribute('aria-pressed',String(choice === button));
   });
+  function openGame(event,link) {
+    const open = new CustomEvent('tabis:browser-open',{detail:link.href,cancelable:true});
+    const unhandled = window.dispatchEvent(open);
+    if (!unhandled) event.preventDefault();
+    else if (event.type === 'dblclick') window.open(link.href,'_blank','noopener,noreferrer');
+  }
   gameGrid.addEventListener('click',event => {
     const link = event.target.closest('.game-entry');
     if (!link) return;
     selectGame(link);
-    if (event.detail !== 0 && event.pointerType !== 'touch' && !coarsePointer.matches) event.preventDefault();
+    if (event.detail === 0 || event.pointerType === 'touch' || coarsePointer.matches) openGame(event,link);
+    else event.preventDefault();
   });
   gameGrid.addEventListener('dblclick',event => {
     const link = event.target.closest('.game-entry');
-    if (!link || coarsePointer.matches) return;
-    event.preventDefault();
-    window.open(link.href,'_blank','noopener,noreferrer');
+    if (link && !coarsePointer.matches) openGame(event,link);
   });
   function revealGames() {
     showLarp();
