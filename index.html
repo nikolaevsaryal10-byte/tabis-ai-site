@@ -261,33 +261,163 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
 .shell-form label {color:var(--primary);overflow-wrap:anywhere}
 .shell-form input {background:none;border:0;color:inherit;caret-color:var(--primary);min-width:0;flex:1;font:inherit}
 .shell-form input:focus-visible {outline:1px dashed var(--primary)}
-.game-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:10px}
-.game-card {display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;padding:8px;border:2px solid var(--mid);color:var(--ink);text-decoration:none;font-size:.81rem}
-.game-card:hover,.game-card:focus-visible {border-color:var(--secondary);background:var(--primary)}
-.game-card small {font-size:.68rem}
-.game-mark {width:100%;height:62px;display:grid;place-items:center;position:relative;background:var(--night);color:white}
-.game-mark > * {grid-area:1/1}
-.game-mark img {position:relative;max-width:100%;max-height:58px;object-fit:contain;background:var(--paper);padding:3px}
-.game-fallback {font:600 1rem var(--pixel)}
+.shortcut.selected {background:#332750;color:var(--paper);border-color:var(--primary)}
+.window-opening {visibility:hidden}
+.window-outline {
+  position:fixed; z-index:90; display:flex; align-items:center; pointer-events:none; overflow:hidden;
+  padding-inline:6px; border:2px solid var(--primary); outline:1px solid var(--ink);
+  background:var(--night); color:var(--paper); white-space:nowrap; font:600 1rem/1 var(--pixel)
+}
 
-.dataset-announcement {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;padding:12px;border:2px solid var(--ink);background:var(--paper);margin-bottom:20px}
-.dataset-poster {align-self:start;display:block}
-.dataset-poster img {display:block;width:100%;height:auto}
-.dataset-announcement-copy {min-width:0}
-.dataset-announcement-copy h2 {font-size:clamp(1rem,2.2vw,1.45rem);margin:8px 0}
-.dataset-announcement-copy p {margin-bottom:9px}
+.desktop-mode .game-window {--window-width:min(710px,calc(100% - 24px));height:min(505px,calc(100% - 12px))}
+.desktop-mode .game-window > .game-explorer {display:flex;flex-direction:column;flex:1;overflow:hidden}
+.game-window:not(.active) > .titlebar {background:#d7d4ca}
+.explorer-folder {color:#ffd579;fill:currentColor;stroke:#50361f;stroke-width:1}
+.explorer-location {
+  display:flex; flex:none; align-items:center; gap:7px; padding:6px 8px; background:#dddcd3;
+  border-bottom:1px solid #918e83; font-size:.75rem
+}
+.explorer-up,.explorer-views button {
+  min-height:28px; padding:3px 8px; border:1px solid #858276; border-top-color:white; border-left-color:white;
+  color:var(--ink); background:var(--paper); font:inherit; cursor:pointer
+}
+.explorer-up:disabled {opacity:.55;cursor:default}
+.explorer-views {display:flex;gap:3px}
+.explorer-views [aria-pressed="true"] {background:#d6faea;border-color:#587568}
+.explorer-path {
+  display:flex; flex:1; align-items:center; gap:6px; min-width:0; min-height:28px;
+  padding:3px 7px; border:1px solid #98958b; background:#fcfbf5
+}
+.explorer-path .icon {width:17px;height:17px;flex:none}
+.explorer-path span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.explorer-surface {display:grid;grid-template-columns:158px minmax(0,1fr);flex:1;min-height:0}
+.explorer-tree {
+  background:#e9e7df; border-right:1px solid #9a978a; overflow:auto;
+  padding:10px 6px; font-size:.74rem; user-select:none
+}
+.explorer-tree-label {display:flex;align-items:center;gap:5px;padding:3px 5px 7px}
+.explorer-tree-label .icon {width:16px;height:16px}
+.explorer-tree button {
+  display:flex; align-items:center; gap:6px; width:100%; min-height:27px;
+  padding:3px 6px; border:1px solid transparent; background:transparent; color:inherit;
+  text-align:left; font:inherit; cursor:pointer
+}
+.explorer-tree button:hover {background:#f8f6ec}
+.explorer-tree [aria-current="true"] {background:var(--night);color:var(--paper)}
+.explorer-tree .icon {width:16px;height:16px;flex:none}
+.explorer-branches {margin-left:14px;padding-left:4px;border-left:1px dotted #918e83}
+.explorer-files {display:flex;flex-direction:column;min-width:0;min-height:0;background:#fcfbf5}
+.explorer-columns {
+  display:grid; grid-template-columns:minmax(0,1fr) 9ch; align-items:center; flex:none;
+  background:#e8e6db; border-bottom:1px solid #a6a296; font-size:.72rem
+}
+.explorer-columns span {padding:4px 8px}
+.explorer-columns span+span {border-left:1px solid #a6a296;padding-inline:5px}
+.game-grid {flex:1;min-height:0;overflow:auto;padding:3px 0}
+.game-entry {
+  display:grid; grid-template-columns:20px minmax(0,1fr) 9ch; align-items:center; gap:7px;
+  min-height:26px; padding:3px 0 3px 8px; border:1px solid transparent; color:var(--ink);
+  text-decoration:none; font-size:.77rem; line-height:1.2
+}
+.game-entry:hover {background:#e5f4eb}
+.game-entry.selected {background:#ded9f3;border-color:#b0a7d2}
+.game-entry:focus-visible {outline-offset:-2px}
+.game-entry small {color:#595449;font-size:.71rem;padding-inline:5px}
+.game-mark {
+  display:grid; place-items:center; width:20px; height:18px; overflow:hidden;
+  font:500 .54rem/1 var(--mono); color:var(--secondary)
+}
+.game-mark > * {grid-area:1/1}
+.game-mark img {position:relative;width:100%;height:100%;object-fit:contain;background:#fcfbf5}
+.explorer-files[data-view="icons"] .explorer-columns {display:none}
+.explorer-files[data-view="icons"] .game-grid {
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));
+  align-content:start;gap:5px;padding:7px
+}
+.explorer-files[data-view="icons"] .game-entry {
+  display:flex;flex-direction:column;justify-content:start;padding:6px 3px;
+  text-align:center;min-height:64px;overflow-wrap:anywhere
+}
+.explorer-files[data-view="icons"] .game-mark {width:40px;height:30px}
+.explorer-files[data-view="icons"] .game-entry small {display:none}
+.explorer-status {
+  min-height:26px; flex:none; padding:4px 8px; background:#e8e6db;
+  border-top:1px solid #9a978a; font-size:.72rem; color:#3e3a32
+}
+.game-explorer {container-type:inline-size}
+@container(max-width:480px) {
+  .explorer-surface {grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  .explorer-tree {display:flex;gap:4px;padding:4px;border-right:0;border-bottom:1px solid #9a978a}
+  .explorer-tree-label {display:none}
+  .explorer-tree button {width:auto;white-space:nowrap}
+  .explorer-branches {display:flex;gap:4px;margin:0;padding:0;border:0}
+  .explorer-location {gap:4px;padding-inline:4px}
+  .explorer-views button {padding-inline:5px}
+}
+.shell-content {container-type:inline-size}
+.shell-easter {
+  width:min(100%,360px); margin:10px 0 14px; padding:12px 3px;
+  border-block:1px dashed #478979; color:var(--primary); text-align:center
+}
+.shell-easter pre {
+  width:max-content; max-width:100%; margin:0 auto 8px;
+  font:600 clamp(.56rem,3cqi,.86rem)/1.02 var(--mono); color:#d5fff1; white-space:pre
+}
+.shell-easter strong {display:block;font:600 clamp(1.25rem,7cqi,1.8rem)/1 var(--pixel);letter-spacing:.08em}
+
 .announcement-window {grid-column:1/-1}
-.desktop-mode .announcement-window {--window-width:min(820px,calc(100% - 24px))}
-@media(max-width:540px) {.desktop-mode .announcement-window {width:calc(100% - 12px)}}
-.announcement-window .window-body {container-type:inline-size}
-.dataset-announcement-copy .badge {display:inline-block;width:fit-content;max-width:100%;height:auto;padding:5px 8px;line-height:1.35;overflow-wrap:anywhere;text-align:left}
-@container(max-width:435px) {.dataset-announcement {grid-template-columns:1fr}.dataset-poster {width:min(100%,360px);justify-self:center}}
+.desktop-mode .announcement-window {--window-width:min(870px,calc(100% - 24px))}
+.announcement-window .window-body {container-type:inline-size;padding:0}
+.dataset-announcement {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
+.dataset-poster {position:relative;display:block;background:var(--night);box-shadow:inset -1px 0 0 var(--mid)}
+.dataset-poster img {display:block;width:100%;height:auto}
+.dataset-announcement-copy {
+  min-width:0;padding:clamp(16px,3cqi,32px);font-size:.875rem;line-height:1.5
+}
+.dataset-announcement-copy h2 {
+  font-size:clamp(1.1rem,3.2cqi,1.65rem);line-height:1.15;
+  margin:12px 0 14px; text-wrap:balance
+}
+.dataset-announcement-copy p {margin-bottom:12px}
+.dataset-announcement-copy .badge {
+  display:inline-block;width:fit-content;max-width:100%;height:auto;
+  padding:5px 8px;line-height:1.35;overflow-wrap:anywhere;text-align:left
+}
+.dataset-announcement-copy .command {white-space:normal;text-align:center}
+@container(max-width:510px) {
+  .dataset-announcement {grid-template-columns:1fr}
+  .dataset-poster {width:min(100%,410px);justify-self:center;box-shadow:none}
+}
+.announcement-reveal .dataset-poster img {animation:poster-reveal 390ms steps(11,end) both}
+.announcement-reveal .dataset-poster::after {
+  content:""; position:absolute; inset:0 0 auto; height:2px; background:var(--primary); pointer-events:none;
+  box-shadow:0 0 9px var(--primary); animation:poster-scan 390ms steps(11,end) both
+}
+.announcement-reveal .dataset-announcement-copy {animation:announcement-copy 280ms 115ms ease-out both}
+@keyframes poster-reveal {
+  from {clip-path:inset(0 0 100% 0)}
+  to {clip-path:inset(0)}
+}
+@keyframes poster-scan {
+  from {top:0;opacity:1}
+  92% {opacity:1}
+  to {top:100%;opacity:0}
+}
+@keyframes announcement-copy {
+  from {transform:translateY(7px);opacity:0}
+  to {transform:translateY(0);opacity:1}
+}
+@media(prefers-reduced-motion:reduce) {
+  .announcement-reveal .dataset-poster img,.announcement-reveal .dataset-announcement-copy {animation:none}
+  .announcement-reveal .dataset-poster::after {display:none}
+}
 </style>
 </head>
 <body>
 <a class="skip" href="#desktop">К содержанию</a>
 <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
   <symbol id="i-file" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1h7v1h1v1h1v1h1v11H3zm1 1v12h8V5H9V2zm6 1v1h1V3zM5 7h6v1H5zm0 2h6v1H5zm0 2h4v1H5z" fill-rule="evenodd"/></symbol>
+  <symbol id="i-explorer-folder" viewBox="0 0 24 24"><path d="M2.5 6.5h8l2 3h8v10h-18z"/><path d="M2.5 10.5h19l-2 9h-17z"/></symbol>
   <symbol id="i-window" viewBox="0 0 16 16"><path fill="currentColor" d="M1 2h14v12H1zm1 4v7h12V6zm1-2v1h1V4zm2 0v1h1V4z" fill-rule="evenodd"/></symbol>
   <symbol id="i-cart" viewBox="0 0 16 16"><path fill="currentColor" d="M2 3h12v10H2zm1 1v8h10V4zm2 1h6v1H5zm0 2h6v3H5z" fill-rule="evenodd"/></symbol>
 <symbol id="i-eval" viewBox="0 0 32 32"><path fill="currentColor" d="M2 4h28v24H2zm2 2v20h24V6zm3 14h4v4H7zm7-6h4v10h-4zm7-5h4v15h-4z" fill-rule="evenodd"/></symbol>
@@ -313,7 +443,7 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
     <a class="shortcut" href="https://huggingface.co/tabisai" ><svg class="icon" aria-hidden="true"><use href="#i-hf"/></svg>Hugging Face</a>
     <a class="shortcut" href="https://t.me/tabisai" ><svg class="icon" aria-hidden="true"><use href="#i-telegram"/></svg>Telegram</a>
       <a class="shortcut" href="#terminal" data-window-shortcut><svg class="icon" aria-hidden="true"><use href="#i-window"/></svg>Терминал</a>
-    <a class="shortcut" id="games-shortcut" href="#games-folder" data-window-shortcut hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 5h8l2 3h10v12H2zm2 2v11h16v-8h-9L9 7z"/></svg>Games</a>
+    <a class="shortcut" id="games-shortcut" href="#games-folder" data-window-shortcut hidden><svg class="icon explorer-folder" aria-hidden="true"><use href="#i-explorer-folder"/></svg>Games</a>
   </nav>
 <main id="desktop" class="desktop" tabindex="-1">
   <section id="welcome" class="window welcome active" aria-labelledby="welcome-heading">
@@ -505,6 +635,10 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
       <pre class="shell-output" aria-live="polite">Tabis Labs · Tabis Shell
 Введите help для списка команд.
 </pre>
+      <div class="shell-easter" hidden>
+        <pre aria-hidden="true"></pre>
+        <strong>LETS LARP!</strong>
+      </div>
       <form class="shell-form">
         <label for="shell-input">guest@tabis:~$</label>
         <input id="shell-input" aria-label="Команда терминала" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="2048">
@@ -512,8 +646,36 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
     </div>
   </section>
   <section id="games-folder" class="window game-window" aria-labelledby="games-heading" hidden>
-    <div class="titlebar"><h2 class="window-name" id="games-heading">Games</h2><button hidden class="control" type="button" data-window-toggle aria-expanded="true" aria-controls="games-content" aria-label="Свернуть папку">−</button></div>
-    <div class="window-body" id="games-content"><div id="game-grid" class="game-grid"></div></div>
+    <div class="titlebar">
+      <h2 class="window-name" id="games-heading"><svg class="icon explorer-folder" aria-hidden="true"><use href="#i-explorer-folder"/></svg>Games</h2>
+      <button hidden class="control" type="button" data-window-toggle aria-expanded="true" aria-controls="games-content" aria-label="Свернуть папку">−</button>
+    </div>
+    <div class="game-explorer" id="games-content">
+      <div class="explorer-location">
+        <button type="button" class="explorer-up" aria-label="На уровень выше" title="На уровень выше" disabled>↑</button>
+        <div class="explorer-path"><svg class="icon explorer-folder" aria-hidden="true"><use href="#i-explorer-folder"/></svg><span>Рабочий стол / Games</span></div>
+        <div class="explorer-views" aria-label="Вид папки">
+          <button type="button" data-game-view="list" aria-pressed="true">Список</button>
+          <button type="button" data-game-view="icons" aria-pressed="false">Значки</button>
+        </div>
+      </div>
+      <div class="explorer-surface">
+        <nav class="explorer-tree" aria-label="Папки с играми">
+          <span class="explorer-tree-label"><svg class="icon" aria-hidden="true"><use href="#i-window"/></svg>Рабочий стол</span>
+          <button type="button" data-game-folder="all" aria-current="true"><svg class="icon explorer-folder" aria-hidden="true"><use href="#i-explorer-folder"/></svg>Games</button>
+          <div class="explorer-branches">
+            <button type="button" data-game-folder="action"><svg class="icon explorer-folder" aria-hidden="true"><use href="#i-explorer-folder"/></svg>Шутеры</button>
+            <button type="button" data-game-folder="strategy"><svg class="icon explorer-folder" aria-hidden="true"><use href="#i-explorer-folder"/></svg>Стратегии</button>
+            <button type="button" data-game-folder="adventure"><svg class="icon explorer-folder" aria-hidden="true"><use href="#i-explorer-folder"/></svg>Приключения</button>
+          </div>
+        </nav>
+        <div class="explorer-files" data-view="list">
+          <div class="explorer-columns" aria-hidden="true"><span>Имя</span><span>Год</span></div>
+          <div id="game-grid" class="game-grid" aria-label="Игры"></div>
+        </div>
+      </div>
+      <div class="explorer-status" aria-live="polite"></div>
+    </div>
   </section>
 </main>
 </div>
@@ -539,6 +701,7 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
   const positions = new WeakMap();
   const taskbar = document.querySelector('.window-tasks');
   const sessions = new Map();
+  const openings = new WeakMap();
   let activeWindow = null;
   function activate(win, raise = true) {
     activeWindow = win;
@@ -548,20 +711,65 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
     });
     if (win && raise) win.style.setProperty('--stack', String(++stack));
   }
-  function showWindow(win, focus = false) {
+  function focusWindow(win) {
+    (win.querySelector('#shell-input') ?? sessions.get(win).minimize).focus({preventScroll:true});
+  }
+  function stopOpening(win) {
+    const opening = openings.get(win);
+    if (!opening) return;
+    opening.animation.cancel();
+    opening.outline.remove();
+    openings.delete(win);
+    win.classList.remove('window-opening');
+  }
+  function playOpening(win, source, focus) {
+    const bar = win.querySelector('.titlebar');
+    const end = bar.getBoundingClientRect();
+    const start = source.getBoundingClientRect();
+    if (reduced.matches || !start.width || typeof bar.animate !== 'function') {
+      if (focus) focusWindow(win);
+      return;
+    }
+    const outline = document.createElement('span');
+    outline.className = 'window-outline';
+    outline.setAttribute('aria-hidden','true');
+    outline.textContent = bar.querySelector('.window-name').textContent.trim();
+    document.body.append(outline);
+    const startHeight = Math.min(start.height,end.height);
+    win.classList.add('window-opening');
+    const animation = outline.animate([
+      {left:start.left+'px', top:(start.top+(start.height-startHeight)/2)+'px', width:start.width+'px', height:startHeight+'px'},
+      {left:end.left+'px', top:end.top+'px', width:end.width+'px', height:end.height+'px'}
+    ],{duration:185,easing:'steps(6,end)',fill:'both'});
+    const opening = {animation,outline,focus};
+    openings.set(win,opening);
+    animation.onfinish = () => {
+      if (openings.get(win) !== opening) return;
+      stopOpening(win);
+      if (win.id === 'announcement') win.classList.add('announcement-reveal');
+      if (opening.focus && activeWindow === win) focusWindow(win);
+    };
+  }
+  function showWindow(win, focus = false, source = sessions.get(win).shortcut) {
     const session = sessions.get(win);
     if (session.shortcut.hidden) return;
+    const wasHidden = win.hidden;
     session.task.hidden = false;
     session.task.classList.remove('minimized');
     win.hidden = false;
     const point = positions.get(win) ?? {x:0,y:0};
     move(win,point.x,point.y);
     activate(win);
-    if (focus) {
-      (win.querySelector('#shell-input') ?? session.minimize).focus({preventScroll:true});
+    if (wasHidden) playOpening(win,source,focus);
+    else if (focus) {
+      const opening = openings.get(win);
+      if (opening) opening.focus = true;
+      else focusWindow(win);
     }
   }
   function hideWindow(win, state) {
+    stopOpening(win);
+    win.classList.remove('announcement-reveal');
     const session = sessions.get(win);
     win.hidden = true;
     session.task.hidden = state === 'closed';
@@ -651,7 +859,7 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
     task.setAttribute('aria-pressed',String(win === activeWindow));
     task.addEventListener('click',() => {
       if (win === activeWindow && !win.hidden) hideWindow(win,'minimized');
-      else showWindow(win,true);
+      else showWindow(win,true,task);
     });
     taskbar.append(task);
     sessions.set(win,{task,shortcut,minimize:toggle});
@@ -695,16 +903,45 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
   layoutObserver.observe(taskbarFrame);
   for (const win of windows) layoutObserver.observe(win);
   window.addEventListener('resize',fitDesktop);
-  document.querySelectorAll('a[href^="#"]').forEach(link => link.addEventListener('click',event => {
+  const shortcuts = document.querySelector('.shortcuts');
+  const coarsePointer = matchMedia('(hover: none) and (pointer: coarse)');
+  function openShortcut(link) {
+    const target = document.getElementById(link.hash.slice(1));
+    if (sessions.has(target)) {
+      if (link.hidden) return;
+      history.replaceState(null,'',link.hash);
+      showWindow(target,true,link);
+    } else {
+      window.open(link.href,'_blank','noopener,noreferrer');
+    }
+  }
+  if (!coarsePointer.matches) {
+    for (const link of shortcuts.querySelectorAll('.shortcut')) link.title = 'Двойной клик или Enter: открыть';
+  }
+  shortcuts.addEventListener('click',event => {
+    const link = event.target.closest('a.shortcut');
+    if (!link || link.hidden) return;
+    event.preventDefault();
+    shortcuts.querySelector('.selected')?.classList.remove('selected');
+    link.classList.add('selected');
+    if (event.detail === 0 || event.pointerType === 'touch' || coarsePointer.matches) openShortcut(link);
+  });
+  shortcuts.addEventListener('dblclick',event => {
+    const link = event.target.closest('a.shortcut');
+    if (!link || link.hidden || coarsePointer.matches) return;
+    event.preventDefault();
+    openShortcut(link);
+  });
+  document.querySelectorAll('a[href^="#"]:not(.shortcut)').forEach(link => link.addEventListener('click',event => {
     const target = document.getElementById(link.hash.slice(1));
     if (sessions.has(target)) {
       event.preventDefault();
       history.replaceState(null,'',link.hash);
-      showWindow(target,true);
+      showWindow(target,true,link);
     }
     else if (link.classList.contains('start')) {
       event.preventDefault();
-      showWindow(document.getElementById('welcome'),true);
+      showWindow(document.getElementById('welcome'),true,link);
     }
   }));
   window.addEventListener('hashchange',() => followHash(location));
@@ -730,7 +967,7 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
   const boot = document.querySelector('#boot');
   let showBoot = !reduced.matches;
   try {
-    showBoot &&= !sessionStorage.getItem('tabis-os-boot');
+    showBoot &&= !location.hash && !sessionStorage.getItem('tabis-os-boot');
     if (showBoot) sessionStorage.setItem('tabis-os-boot','1');
   } catch {showBoot = false;}
   if (showBoot) {
@@ -744,7 +981,7 @@ html.desktop-mode, .desktop-mode body {height:100%; overflow:hidden; overscroll-
     setTimeout(dismiss,995);
   }
 </script>
-<script src="/terminal.js?v=f6c7a1d" defer></script>
+<script src="/terminal.js?v=explorer-1" defer></script>
 </body>
 </html>
 

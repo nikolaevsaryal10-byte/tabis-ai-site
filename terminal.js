@@ -1,38 +1,115 @@
 (function tabisTerminal() {
   const panel = document.querySelector('#terminal');
-  const output = panel.querySelector('pre');
+  const output = panel.querySelector('.shell-output');
+  const easter = panel.querySelector('.shell-easter');
+  const skeleton = easter.querySelector('pre');
   const form = panel.querySelector('form');
   const input = form.querySelector('input');
   const prompt = form.querySelector('label');
   const folder = document.querySelector('#games-shortcut');
-  const gameGrid = document.querySelector('#game-grid');
+  const explorer = document.querySelector('#games-content');
+  const gameGrid = explorer.querySelector('#game-grid');
+  const filesPane = explorer.querySelector('.explorer-files');
+  const folders = [...explorer.querySelectorAll('[data-game-folder]')];
+  const viewButtons = [...explorer.querySelectorAll('[data-game-view]')];
+  const pathLabel = explorer.querySelector('.explorer-path span');
+  const status = explorer.querySelector('.explorer-status');
+  const up = explorer.querySelector('.explorer-up');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const coarsePointer = matchMedia('(hover: none) and (pointer: coarse)');
   const games = [
-    ['Prince of Persia','1989','https://princejs.com/','Prince of Persia Logo.png'],
-    ['Dune II','1992','https://dune2js.com/'],
-    ['DOOM','1993','https://silentspacemarine.com/','Doom logo.png'],
-    ['Quake','1996','https://www.netquake.io/','Quake Q logo.png'],
-    ['Diablo','1997','https://d07riv.github.io/diabloweb/','Diablo (Computerspiel) Logo.svg','Демо без файлов оригинала'],
-    ['Quake II','1997','https://q2.pieter.com/'],
-    ['Quake III Arena','1999','https://q3js.com/'],
-    ['Red Alert 2','2000','https://chronodivide.com/','','Нужны файлы оригинала'],
-    ['NZ: Portable','Фанатская игра','https://nzp.gay/'],
-    ['Civilization','1991','https://civ.games/','Civ1 logo v1.svg'],
-    ['Transport Tycoon Deluxe','1995','https://openttdonline.com/'],
-    ['Civilization II','1996','https://civ.games/','Civ2 logo.svg'],
-    ['Counter-Strike 1.6','2003','https://csjs.live/','Half-Life Counter-Strike.svg'],
-    ['Half-Life 2','2004','https://hl2.slqnt.dev/','Half-Life 2 Logo.svg','Нужны файлы оригинала']
+    ['Prince of Persia','1989','https://princejs.com/','adventure','Prince of Persia Logo.png'],
+    ['Dune II','1992','https://dune2js.com/','strategy'],
+    ['DOOM','1993','https://silentspacemarine.com/','action','Doom logo.png'],
+    ['Quake','1996','https://www.netquake.io/','action','Quake Q logo.png'],
+    ['Diablo','1997','https://d07riv.github.io/diabloweb/','adventure','Diablo (Computerspiel) Logo.svg','Демо без файлов оригинала'],
+    ['Quake II','1997','https://q2.pieter.com/','action'],
+    ['Quake III Arena','1999','https://q3js.com/','action'],
+    ['Red Alert 2','2000','https://chronodivide.com/','strategy','','Нужны файлы оригинала'],
+    ['NZ: Portable','Фанатская игра','https://nzp.gay/','action'],
+    ['Civilization','1991','https://civ.games/','strategy','Civ1 logo v1.svg'],
+    ['Transport Tycoon Deluxe','1995','https://openttdonline.com/','strategy'],
+    ['Civilization II','1996','https://civ.games/','strategy','Civ2 logo.svg'],
+    ['Counter-Strike 1.6','2003','https://csjs.live/','action','Half-Life Counter-Strike.svg'],
+    ['Half-Life 2','2004','https://hl2.slqnt.dev/','action','Half-Life 2 Logo.svg','Нужны файлы оригинала']
   ];
+  const skeletonFrames = [
+    "         .-----.\n        /       \\\n       |  o   o  |\n       |    ^    |\n        \\  ===  /\n         '-----'\n    _     _| |_     _\n   (_)---/ |=| \\---(_)\n         \\ |=| /\n          \\|_|/\n         .-'-'-.\n         |     |\n         \\     /\n         _\\   /_\n        (__| |__)",
+    "         .-----.\n        /       \\\n       |  -   o  |\n       |    ^    |\n        \\  ===  /\n    _    '-----'\n   (_)    _| |_\n     \\---/ |=| \\---.\n         \\ |=| /   \\_\n          \\|_|/    (_)\n         .-'-'-.\n        /      |\n       /      _/\n      /_     /\n     (__)   /__)",
+    "         .-----.\n        /       \\\n       |  o   -  |\n       |    ^    |\n        \\  ===  /\n         '-----'    _\n          _| |_    (_)\n      ,--/ |=| \\---/\n    _/   \\ |=| /\n   (_)    \\|_|/\n         .-'-'-.\n         |      \\\n         \\_      \\\n           \\     _\\\n          (__\\  (__)"
+  ];
+  let skeletonTimer = 0;
+  function stopLarp() {
+    clearInterval(skeletonTimer);
+    easter.hidden = true;
+  }
+  function showLarp() {
+    easter.hidden = false;
+    skeleton.textContent = skeletonFrames[0];
+    if (reducedMotion.matches) return;
+    let step = 0;
+    skeletonTimer = setInterval(() => {
+      const poses = [0,1,1,0,2,2];
+      skeleton.textContent = skeletonFrames[poses[++step % poses.length]];
+      if (step === poses.length * 3) clearInterval(skeletonTimer);
+    },125);
+  }
+  function selectGame(link) {
+    gameGrid.querySelector('.selected')?.classList.remove('selected');
+    link.classList.add('selected');
+    status.textContent = link.dataset.description;
+  }
+  function setGameFolder(key) {
+    let count = 0;
+    gameGrid.querySelector('.selected')?.classList.remove('selected');
+    for (const link of gameGrid.children) {
+      link.hidden = key !== 'all' && link.dataset.genre !== key;
+      if (!link.hidden) count++;
+    }
+    const current = folders.find(button => button.dataset.gameFolder === key);
+    for (const button of folders) {
+      if (button === current) button.setAttribute('aria-current','true');
+      else button.removeAttribute('aria-current');
+    }
+    const root = key === 'all';
+    pathLabel.textContent = 'Рабочий стол / Games' + (root ? '' : ' / ' + current.textContent.trim());
+    up.disabled = root;
+    gameGrid.scrollTop = 0;
+    status.textContent = 'Объектов: ' + count;
+  }
+  for (const button of folders) button.addEventListener('click',() => setGameFolder(button.dataset.gameFolder));
+  up.addEventListener('click',() => setGameFolder('all'));
+  for (const button of viewButtons) button.addEventListener('click',() => {
+    filesPane.dataset.view = button.dataset.gameView;
+    for (const choice of viewButtons) choice.setAttribute('aria-pressed',String(choice === button));
+  });
+  gameGrid.addEventListener('click',event => {
+    const link = event.target.closest('.game-entry');
+    if (!link) return;
+    selectGame(link);
+    if (event.detail !== 0 && event.pointerType !== 'touch' && !coarsePointer.matches) event.preventDefault();
+  });
+  gameGrid.addEventListener('dblclick',event => {
+    const link = event.target.closest('.game-entry');
+    if (!link || coarsePointer.matches) return;
+    event.preventDefault();
+    window.open(link.href,'_blank','noopener,noreferrer');
+  });
   function revealGames() {
+    showLarp();
     if (!folder.hidden) return 'Папка Games уже на рабочем столе.';
-    for (const [name,year,url,logo,note] of games) {
+    for (const [name,year,url,genre,logo,note] of games) {
       const link = document.createElement('a');
-      link.className = 'game-card';
+      link.className = 'game-entry';
       link.href = url;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
+      link.dataset.genre = genre;
+      link.dataset.description = [name,year,note].filter(Boolean).join(' · ');
+      link.title = link.dataset.description;
       const fallback = document.createElement('span');
-      fallback.className = 'game-fallback';
       fallback.textContent = name.split(/[\s:-]+/).slice(0,3).map(word => word[0]).join('');
+      fallback.setAttribute('aria-hidden','true');
       const icon = document.createElement('img');
       icon.alt = '';
       icon.loading = 'lazy';
@@ -44,16 +121,17 @@
         else icon.hidden = true;
       });
       icon.src = logo ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(logo) + '?width=240' : favicon;
-      const nameLabel = document.createElement('strong');
+      const nameLabel = document.createElement('span');
       nameLabel.textContent = name;
       const details = document.createElement('small');
-      details.textContent = note ? year + ' · ' + note : year;
+      details.textContent = /^\d+$/.test(year) ? year : '';
       const mark = document.createElement('span');
       mark.className = 'game-mark';
       mark.append(fallback, icon);
       link.append(mark,nameLabel,details);
       gameGrid.append(link);
     }
+    setGameFolder('all');
     folder.hidden = false;
     return 'На рабочем столе появилась папка Games.';
   }
@@ -237,7 +315,7 @@
     env: () => 'USER=guest\nHOME='+home+'\nSHELL=tabis-shell\nPWD='+cwd,
     printenv: ([name]) => name ? commands.env().split('\n').find(line=>line.startsWith(name+'='))?.slice(name.length+1) ?? '' : commands.env(),
     history: () => history.map((row,i)=>(i+1)+'  '+row).join('\n'),
-    clear: () => {output.textContent='';},
+    clear: () => {stopLarp(); output.textContent='';},
     exit: () => panel.querySelector('.controls button:last-child').click()
   };
   function sliceText(args,stdin,tail) {
@@ -301,6 +379,7 @@
     const line=input.value.trim();
     input.value='';
     if (!line) return;
+    stopLarp();
     history.push(line);
     cursor=history.length;
     draft='';
